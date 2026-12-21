@@ -74,7 +74,7 @@ kv2_test_expect( false !== strpos( kv2_review_fixture( $meta ), 'data-id="14"' )
 $meta['_kv2ps_testimonial_visibility'] = 'anonymous';
 $GLOBALS['fixture_post']['post_name'] = 'renamed-project';
 kv2_test_expect( false === strpos( kv2_review_fixture( $meta ), '<a ' ), 'Stored visibility must survive a slug change.' );
-foreach ( array( 'Google Maps' => 'google', 'La Poste' => 'la-poste', 'Hauts-de-Seine Services' => 'hauts-de-seine-services' ) as $source => $brand ) {
+foreach ( array( 'Google Avis' => 'google', 'Google Maps' => 'google', 'La Poste' => 'la-poste', 'Hauts-de-Seine Services' => 'hauts-de-seine-services' ) as $source => $brand ) {
 	$meta['_kv2ps_testimonial_source'] = $source;
 	$html = kv2_review_fixture( $meta );
 	kv2_test_expect( false !== strpos( $html, 'kv2ps-review-mark--' . $brand ) && false === strpos( $html, 'example.test' ), 'Anonymous review exposes only the recognized platform.' );

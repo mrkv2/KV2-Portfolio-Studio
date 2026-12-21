@@ -7,9 +7,9 @@ final class KV2PS_Testimonial {
 		$key = strtolower( preg_replace( '/[^a-z0-9]+/i', '', remove_accents( $source ) ) );
 		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
 		$providers = array(
-			'google' => array( 'Google', array( 'google', 'avisgoogle', 'googlemaps', 'avisgooglemaps', 'googlemybusiness', 'googlebusinessprofile', 'fichegoogle' ), array( 'google.com', 'google.fr', 'maps.app.goo.gl', 'g.page' ) ),
-			'la-poste' => array( 'La Poste', array( 'laposte', 'avislaposte', 'lapostefr' ), array( 'laposte.fr' ) ),
-			'hauts-de-seine-services' => array( 'Hauts-de-Seine Services', array( 'hautsdeseineservices', 'hautsdeseineservicesfr', 'avishautsdeseineservices', 'hdsservices' ), array( 'hauts-de-seine-services.fr' ) ),
+			'google' => array( 'Google', array( 'google', 'avisgoogle', 'googleavis', 'googlemaps', 'avisgooglemaps', 'googlemybusiness', 'googlebusinessprofile', 'fichegoogle' ), array( 'google.com', 'google.fr', 'maps.app.goo.gl', 'g.page' ) ),
+			'la-poste' => array( 'La Poste', array( 'laposte', 'avislaposte', 'laposteavis', 'lapostefr' ), array( 'laposte.fr' ) ),
+			'hauts-de-seine-services' => array( 'Hauts-de-Seine Services', array( 'hautsdeseineservices', 'hautsdeseineservicesfr', 'avishautsdeseineservices', 'hautsdeseineservicesavis', 'hdsservices' ), array( 'hauts-de-seine-services.fr' ) ),
 		);
 		foreach ( $providers as $slug => $provider ) {
 			if ( in_array( $key, $provider[1], true ) ) {
