@@ -45,8 +45,16 @@ $ids = KV2PS_Related::project_ids( $main );
 if ( array( $city2, $city1, $dept2, $dept1, $same_service, $last ) !== array_map( 'intval', $ids ) ) {
 	throw new RuntimeException( 'Related project order: ' . wp_json_encode( $ids ) );
 }
+$legacy1 = wp_insert_term( 'Levallois-Perret 92300', 'kv2_ville' )['term_id'];
+$legacy2 = get_term_by( 'name', 'Levallois-Perret (92)', 'kv2_ville' )->term_id;
+wp_set_post_terms( $dept1, array_map( 'intval', array( $legacy1, $legacy2, $department ) ), 'kv2_ville' );
+foreach ( array( '_kv2ps_address_set', '_kv2ps_city', '_kv2ps_department' ) as $meta_key ) { delete_post_meta( $dept1, $meta_key ); }
+$legacy_address = KV2PS_Post_Types::get_location( $dept1 );
+if ( 'Levallois-Perret' !== $legacy_address['city'] || '92' !== $legacy_address['department'] ) {
+	throw new RuntimeException( 'Historic and current terms for Levallois must resolve to one city.' );
+}
 $manifest = array(
-	'case' => get_permalink( $main ), 'catalogue' => get_permalink( $catalogue ),
+	'case_id' => $main, 'related_ids' => $ids, 'case' => get_permalink( $main ), 'catalogue' => get_permalink( $catalogue ),
 	'related' => array_map( 'get_permalink', $ids ), 'city' => $city, 'department' => $department,
 );
 file_put_contents( getenv( 'KV2PS_TEST_MANIFEST' ), wp_json_encode( $manifest ) );

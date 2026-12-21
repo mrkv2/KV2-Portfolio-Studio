@@ -24,7 +24,8 @@ final class KV2PS_Related {
 			$area_ids = array();
 			$parents = array_map( 'intval', wp_list_pluck( $terms, 'parent' ) );
 			foreach ( $terms as $term ) {
-				if ( $location['city'] && KV2PS_Post_Types::city_slug( $term->name ) === KV2PS_Post_Types::city_slug( $location['city'] ) ) {
+				$place = KV2PS_Post_Types::term_location( $term );
+				if ( $location['city'] && sanitize_title( $place['city'] ) === sanitize_title( $location['city'] ) ) {
 					$city_ids[] = $term->term_id;
 				} elseif ( KV2PS_Post_Types::is_area_term( $term ) || in_array( (int) $term->term_id, $parents, true ) ) {
 					$area_ids[] = $term->term_id;

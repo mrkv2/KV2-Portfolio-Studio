@@ -23,3 +23,9 @@ wp_pid=$!
 for i in {1..15}; do if curl -sf http://127.0.0.1:8123/ -o /dev/null; then break; fi; sleep 1; done
 php "$repo/tests/wp-navigation-check.php"
 python3 "$repo/tests/wp-grid-check.py" "$site_dir" "$KV2PS_TEST_MANIFEST"
+
+# Exercise the other supported routing mode, where term archives are disabled.
+wp option patch update kv2ps_settings routing_mode existing_page --quiet
+wp rewrite flush --quiet
+wp eval '$path = getenv("KV2PS_TEST_MANIFEST"); $m = json_decode(file_get_contents($path), true); $m["case"] = get_permalink($m["case_id"]); $m["related"] = array_map("get_permalink", $m["related_ids"]); file_put_contents($path, wp_json_encode($m));'
+php "$repo/tests/wp-navigation-check.php"

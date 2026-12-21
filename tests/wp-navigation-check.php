@@ -28,7 +28,16 @@ $links = hrefs( $x, '//nav[@class="kv2ps-explore"]//a' );
 nav_expect( 5 === count( array_unique( $links ) ), 'Expected service, style, seat, city and department links.' );
 $cards = hrefs( $x, '//div[contains(@class,"kv2ps-related-grid")]//h2/a' );
 nav_expect( $cards === $m['related'], 'Expected six distinct project destinations in ranked order.' );
-foreach ( array_unique( array_merge( $links, $cards ) ) as $url ) { page_dom( $url ); }
+foreach ( array_unique( array_merge( $links, $cards ) ) as $url ) {
+	$destination = page_dom( $url );
+	if ( false !== strpos( $url, 'kv2ps_term=' ) ) {
+		nav_expect( $destination->query( '//*[contains(@class,"kv2ps-term-filter")]' )->length > 0, 'Missing active collection filter.' );
+		parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $query );
+		if ( (int) $query['kv2ps_term'] !== (int) $m['city'] ) { continue; }
+		$titles = hrefs( $destination, '//h2[contains(@class,"kv2ps-card__title")]/a' );
+		nav_expect( in_array( $m['case'], $titles, true ) && ! in_array( $cards[2], $titles, true ), 'City filter should select only its projects.' );
+	}
+}
 nav_expect( $x->query( '//*[@id="kv2ps-avis-client"]' )->length === 1 && $x->query( '//aside[@class="kv2ps-review-band"]//a[@href="#kv2ps-avis-client"]' )->length === 1, 'Broken anonymous testimonial anchor.' );
 nav_expect( false !== strpos( $x->document->textContent, 'Paiement jusqu’à 12 fois avec Alma' ), 'Existing CTA benefit was not upgraded.' );
 echo "Both return buttons, five taxonomy links, six ranked project links, review anchor and Alma CTA passed.\n";

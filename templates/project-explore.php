@@ -3,6 +3,7 @@
 defined( 'ABSPATH' ) || exit;
 $groups = array();
 $linked_city = false;
+$address = $confidential ? array() : KV2PS_Post_Types::get_location( $post_id );
 foreach ( array( 'kv2_service', 'kv2_meuble', 'kv2_style', 'kv2_technique', 'kv2_ville' ) as $tax ) {
 	if ( $confidential && 'kv2_ville' === $tax ) {
 		continue;
@@ -26,8 +27,8 @@ foreach ( array( 'kv2_service', 'kv2_meuble', 'kv2_style', 'kv2_technique', 'kv2
 		$label = 'kv2_ville' === $tax ? __( 'Lieux', 'kv2-portfolio-studio' ) : $object->labels->singular_name;
 		$groups[ $label ][] = array( 'url' => $url, 'name' => $term->name );
 		if ( 'kv2_ville' === $tax ) {
-			$address = KV2PS_Post_Types::get_location( $post_id );
-			$linked_city = $linked_city || ( $address['city'] && KV2PS_Post_Types::city_slug( $address['city'] ) === KV2PS_Post_Types::city_slug( $term->name ) );
+			$place = KV2PS_Post_Types::term_location( $term );
+			$linked_city = $linked_city || ( $address['city'] && sanitize_title( $address['city'] ) === sanitize_title( $place['city'] ) );
 		}
 	}
 }

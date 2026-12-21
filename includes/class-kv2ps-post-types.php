@@ -275,14 +275,38 @@ final class KV2PS_Post_Types {
 
 		if ( ! $location['city'] && ! get_post_meta( $post_id, '_kv2ps_address_set', true ) ) {
 			$terms = wp_get_post_terms( $post_id, 'kv2_ville' );
-			if ( ! is_wp_error( $terms ) && 1 === count( $terms ) && ! self::is_area_term( $terms[0] ) ) {
-				$parsed                  = self::parse_city_label( $terms[0]->name );
-				$location['city']        = $parsed['city'];
-				$location['department']  = $location['department'] ?: $parsed['department'];
+			$cities = array();
+			$departments = array();
+			foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+				if ( self::is_area_term( $term ) ) {
+					continue;
+				}
+				$parsed = self::term_location( $term );
+				$cities[ sanitize_title( $parsed['city'] ) ] = $parsed['city'];
+				if ( $parsed['department'] ) {
+					$departments[] = $parsed['department'];
+				}
+			}
+			if ( 1 === count( $cities ) ) {
+				$location['city'] = reset( $cities );
+			}
+			if ( ! $location['department'] && 1 === count( array_unique( $departments ) ) ) {
+				$location['department'] = reset( $departments );
 			}
 		}
 
 		return $location;
+	}
+
+	/** Both « Levallois-Perret (92) » and legacy « Levallois-Perret 92300 » are in use. */
+	public static function term_location( $term ) {
+		$parsed = self::parse_city_label( $term->name );
+		if ( ! $parsed['department'] && preg_match( '/^(.+?)\s+\(?(\d{5})\)?$/u', $parsed['city'], $match ) ) {
+			$parsed['city'] = trim( $match[1] );
+			$prefix = substr( $match[2], 0, 2 );
+			$parsed['department'] = '20' === $prefix ? '' : ( in_array( $prefix, array( '97', '98' ), true ) ? substr( $match[2], 0, 3 ) : $prefix );
+		}
+		return $parsed;
 	}
 
 	/** A named department or parent area is never a substitute for the project city. */
