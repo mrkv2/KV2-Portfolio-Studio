@@ -3,6 +3,7 @@
 define( 'KV2PS_DIR', dirname( __DIR__ ) . '/' );
 require_once KV2PS_DIR . 'includes/class-kv2ps-plugin.php';
 class KV2PS_Compatibility {
+	const MODE_GALLERY = 'gallery';
 	public static function adjacent_case_study( $id, $direction ) { return 0; }
 }
 class WP_Query {
