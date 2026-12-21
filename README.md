@@ -1,4 +1,6 @@
-# KV2 Portfolio Studio 1.2.2
+# KV2 Portfolio Studio pour Tapissier 92
+
+La branche `site/tapissier-92` porte la variante de l’extension Réalisations. Le paquet livré pour essai le 21 décembre 2026 est **1.5.0-t92.1**. [Guide technique et adaptation à un autre site](https://github.com/mrkv2/KV2-Portfolio-Studio/blob/main/docs/variantes/tapissier-92.md) · [Source de cette livraison](https://github.com/mrkv2/KV2-Portfolio-Studio/tree/4ce381ea249a9de56f4fa6ad347377ff8c313290)
 
 Un portfolio WordPress natif pensé pour remplacer progressivement Astra Portfolio sans sacrifier le référencement ni les données existantes.
 
@@ -35,7 +37,11 @@ La V1.2 ajoute un profil métier **Couverture et zinguerie**, détecté automati
 - exporte et réimporte un paquet image JSON ;
 - exporte aussi un dossier JSON complet qui permet à ChatGPT de préparer toute une réalisation en brouillon, y compris les images, taxonomies, Rank Math et CTA.
 
-## Installation
+## Installation de la variante Tapissier 92
+
+Dans **Extensions → Ajouter une extension → Téléverser une extension**, choisir `kv2-portfolio-studio-tapissier-92-1.5.0-t92.1.zip`. Dans **Réalisations → Réglages**, contrôler le profil tapisserie, la galerie publiée et le formulaire de devis du site.
+
+## Installation historique du socle 1.2.2
 
 1. Dans WordPress, ouvrir **Extensions → Ajouter une extension → Téléverser une extension**.
 2. Choisir `kv2-portfolio-studio-v1.2.2.zip`, installer et activer. Une mise à jour depuis la V1 conserve les réalisations et réglages.
