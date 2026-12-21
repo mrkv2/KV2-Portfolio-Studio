@@ -2,6 +2,10 @@
 
 Un portfolio WordPress natif pensé pour remplacer progressivement Astra Portfolio sans sacrifier le référencement ni les données existantes.
 
+## Variantes par site
+
+Pour Tapissier 92, la référence livrée est `1.5.0-t92.1`. Le guide identifie les composants à reprendre pour une autre installation, les réglages métier et la méthode de construction du paquet. [Fiche Tapissier 92](docs/variantes/tapissier-92.md) · [Stratégie des variantes](docs/site-branches-strategy.md)
+
 ## Profil ETS Mon Toit
 
 La V1.2 ajoute un profil métier **Couverture et zinguerie**, détecté automatiquement sur `ets-mon-toit.fr`. Il configure :

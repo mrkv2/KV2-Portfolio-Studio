@@ -1,6 +1,6 @@
 # Stratégie de variantes par site
 
-Dernière mise à jour : 16 septembre 2026.
+Mise à jour le 21 décembre 2026.
 
 ## Principe
 
@@ -25,11 +25,12 @@ Le tronc commun reçoit en priorité :
 
 Une branche dédiée peut être créée lorsqu'un site a des besoins spécifiques.
 
-Première variante officielle :
+Variantes documentées dans ce guide
 
-| Site | Branche | Première version identifiée | Motif |
+| Site | Branche | Version repère | Motif |
 |---|---|---:|---|
 | ETS Mon Toit | `site/ets-mon-toit` | `1.2.3-emt.1` | Couverture/zinguerie, correction ville, futures vidéos de chantier |
+| Tapissier 92 | `site/tapissier-92` | `1.5.0-t92.1` | Comparateur agrandi, avis, maillage local et devis contextualisé. [Fiche de réutilisation](variantes/tapissier-92.md) |
 
 ## Règle de promotion
 
@@ -63,7 +64,8 @@ Exemple actuel : collision REST autour de `kv2_ville`. Le correctif utilisant `r
 
 - noyau : `X.Y.Z`
 - variante ETS Mon Toit : `X.Y.Z-emt.N`
-- autres variantes : suffixe court documenté pour chaque site.
+- Tapissier 92 utilise le suffixe `-t92.N`.
+- Les autres variantes adoptent un suffixe court documenté pour chaque site.
 
 Le numéro du paquet installé doit toujours permettre de retrouver sans ambiguïté la branche et le commit source.
 
