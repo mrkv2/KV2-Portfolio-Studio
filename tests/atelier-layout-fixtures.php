@@ -3,6 +3,8 @@
 function get_posts( $args ) { return array(); }
 function get_terms( $args ) { return array(); }
 require_once KV2PS_DIR . 'includes/class-kv2ps-plugin.php';
+require_once KV2PS_DIR . 'includes/class-kv2ps-project-labels.php';
+require_once KV2PS_DIR . 'includes/class-kv2ps-quote-request.php';
 class KV2PS_Compatibility {
 	const MODE_GALLERY = 'gallery';
 	public static function adjacent_case_study( $id, $direction ) { return 0; }

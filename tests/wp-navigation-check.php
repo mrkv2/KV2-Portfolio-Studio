@@ -26,6 +26,11 @@ $gallery = page_dom( $back[0] );
 nav_expect( $gallery->query( '//*[contains(@class,"kv2ps-collection")]' )->length > 0, 'Catalogue did not render.' );
 $links = hrefs( $x, '//nav[@class="kv2ps-explore"]//a' );
 nav_expect( 5 === count( array_unique( $links ) ), 'Expected service, style, seat, city and department links.' );
+nav_expect( false !== strpos( $x->document->textContent, 'Voir d’autres fauteuils' ) && false !== strpos( $x->document->textContent, 'Découvrir le style Art déco' ), 'Describe filtered collection and landing-page destinations.' );
+nav_expect( 'D’autres réalisations à Meudon et ailleurs' === trim( $x->evaluate( 'string(//*[@id="kv2ps-related-title"])' ) ), 'Geographic heading must describe the actual city and mixed results.' );
+$places = $x->query( '//p[@class="kv2ps-card-place"]' );
+nav_expect( 6 === $places->length && 'Meudon (92)' === $places->item( 0 )->textContent, 'Ranked cards need a readable city and department.' );
+nav_expect( 'Second fauteuil' === $x->evaluate( 'string((//div[contains(@class,"kv2ps-related-grid")]//h2/a)[1])' ), 'Omit the repeated city from the visible card title.' );
 $cards = hrefs( $x, '//div[contains(@class,"kv2ps-related-grid")]//h2/a' );
 nav_expect( $cards === $m['related'], 'Expected six distinct project destinations in ranked order.' );
 foreach ( array_unique( array_merge( $links, $cards ) ) as $url ) {

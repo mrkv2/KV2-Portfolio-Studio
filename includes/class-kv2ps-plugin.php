@@ -831,7 +831,7 @@ final class KV2PS_Plugin {
 	public static function render_cta( $post_id ) {
 		static $instance = 0;
 
-		$config        = self::get_cta_config( $post_id );
+		$config        = KV2PS_Quote_Request::for_project( self::get_cta_config( $post_id ), $post_id );
 		$process_steps = self::cta_lines( $config['process_steps'] );
 		$benefits      = self::cta_lines( $config['benefits'] );
 		$phone_href    = preg_replace( '/[^0-9+]/', '', (string) $config['phone'] );
@@ -877,7 +877,7 @@ final class KV2PS_Plugin {
 		<?php
 	}
 
-	public function render_card() {
+	public function render_card( $related = false ) {
 		$post_id       = get_the_ID();
 		$service_terms = get_the_terms( get_the_ID(), 'kv2_service' );
 		$service_terms = is_wp_error( $service_terms ) ? array() : (array) $service_terms;
@@ -953,10 +953,12 @@ final class KV2PS_Plugin {
 				?>
 			</a>
 			<div class="kv2ps-card__body">
-				<?php if ( $terms ) : ?>
+				<?php if ( $related && $location && ( $location['city'] || $location['department'] ) ) : ?>
+					<p class="kv2ps-card-place"><?php echo esc_html( $location['city'] ? $location['city'] . ( $location['department'] ? ' (' . $location['department'] . ')' : '' ) : 'Département ' . $location['department'] ); ?></p>
+				<?php elseif ( $terms ) : ?>
 					<div class="kv2ps-eyebrow"><?php echo wp_kses_post( $terms ); ?></div>
 				<?php endif; ?>
-				<h2 class="kv2ps-card__title"><a href="<?php echo esc_url( $destination['url'] ); ?>"<?php echo $link_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php the_title(); ?></a></h2>
+				<h2 class="kv2ps-card__title"><a href="<?php echo esc_url( $destination['url'] ); ?>"<?php echo $link_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_html( $related ? KV2PS_Project_Labels::card_title( get_the_title(), $location['city'] ?? '' ) : get_the_title() ); ?></a></h2>
 				<?php if ( has_excerpt() ) : ?>
 					<p><?php echo esc_html( get_the_excerpt() ); ?></p>
 				<?php endif; ?>

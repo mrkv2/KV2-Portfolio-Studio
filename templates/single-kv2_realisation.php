@@ -139,13 +139,13 @@ while ( have_posts() ) :
 		<?php $related_ids = KV2PS_Related::project_ids( $post_id ); ?>
 		<?php if ( $related_ids ) : ?>
 			<section class="kv2ps-related" aria-labelledby="kv2ps-related-title"><div class="kv2ps-atelier-wrap">
-				<h2 id="kv2ps-related-title"><?php esc_html_e( 'D’autres réalisations', 'kv2-portfolio-studio' ); ?></h2>
+				<h2 id="kv2ps-related-title"><?php echo esc_html( KV2PS_Project_Labels::related_heading( $post_id, $related_ids ) ); ?></h2>
 				<div class="kv2ps-related-grid kv2ps-card-style-classic">
 					<?php
 					$related = new WP_Query( array( 'post_type' => KV2PS_Post_Types::POST_TYPE, 'post_status' => 'publish', 'post__in' => $related_ids, 'orderby' => 'post__in', 'posts_per_page' => count( $related_ids ), 'no_found_rows' => true ) );
 					while ( $related->have_posts() ) {
 						$related->the_post();
-						KV2PS_Plugin::instance()->render_card();
+						KV2PS_Plugin::instance()->render_card( true );
 					}
 					wp_reset_postdata();
 					?>

@@ -28,7 +28,24 @@ addEventListener('load', () => {
     columns(opening) === expected && columns(workshop) === expected &&
     position === '83%' && specs.clientWidth >= area.clientWidth * .80 &&
     boxes[0].bottom <= boxes[1].top && boxes[1].bottom <= boxes[2].top;
-  parent.document.documentElement.dataset.layoutTest = ok ? 'pass' : 'fail';
+  const opener = opening.querySelector('.kv2ps-comparison-open');
+  const dialog = opening.querySelector('dialog');
+  const figure = slider.closest('figure');
+  opener.click();
+  let modalOK = dialog.open && dialog.contains(figure) && slider.value === '83';
+  for (const [pos, value] of [['100','100'], ['0','0'], ['50','83']]) {
+    const button = dialog.querySelector('[data-position="' + pos + '"]');
+    button.click();
+    modalOK = modalOK && slider.value === value && button.getAttribute('aria-pressed') === 'true';
+  }
+  const rect = figure.getBoundingClientRect();
+  modalOK = modalOK && rect.width > 0 && rect.left >= -1 && rect.right <= innerWidth+1 && rect.bottom <= innerHeight+1;
+  dialog.addEventListener('close', () => {
+    const restored = !dialog.open && opening.contains(figure) && !dialog.contains(figure) &&
+      document.activeElement === opener && slider.value === '83';
+    parent.document.documentElement.dataset.layoutTest = ok && modalOK && restored ? 'pass' : 'fail';
+  });
+  dialog.querySelector('.kv2ps-comparison-close').click();
   parent.document.documentElement.dataset.layoutDetails = [innerWidth, columns(opening), columns(workshop), position, specs.clientWidth].join('/');
 });
 """
@@ -42,7 +59,7 @@ with tempfile.TemporaryDirectory() as tmp:
         page.write_text(f'<!doctype html><html><body style="margin:0"><iframe width="{width}" height="900" '
                         f'style="border:0" srcdoc="{fixture}"></iframe></body></html>')
         cmd = [chrome, "--headless", "--no-sandbox", "--disable-gpu",
-               "--hide-scrollbars", "--window-size=%d,900" % width,
+               "--hide-scrollbars", "--virtual-time-budget=1800", "--window-size=%d,900" % width,
                "--user-data-dir=" + str(Path(tmp) / str(width)), "--dump-dom", page.as_uri()]
         result = subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=35)
         html_tag = result.stdout.split("<html", 1)[-1].split(">", 1)[0]

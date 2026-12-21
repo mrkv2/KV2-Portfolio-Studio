@@ -112,8 +112,54 @@
         return;
       }
       range.dataset.kv2psReady = "1";
-      range.addEventListener("input", function () {
+      var wrapper = comparison.closest(".kv2ps-comparison");
+      var dialog = wrapper && wrapper.querySelector(".kv2ps-comparison-dialog");
+      var modes = dialog ? Array.from(dialog.querySelectorAll("[data-position]")) : [];
+      function update() {
         comparison.style.setProperty("--kv2ps-position", range.value + "%");
+        modes.forEach(function (button) {
+          var active = button.dataset.position === "50"
+            ? range.value > 0 && range.value < 100
+            : button.dataset.position === range.value;
+          button.setAttribute("aria-pressed", String(active));
+        });
+      }
+      range.addEventListener("input", update);
+      if (!dialog || typeof dialog.showModal !== "function") return;
+
+      var slot = comparison.parentNode;
+      var opener = wrapper.querySelector(".kv2ps-comparison-open");
+      var closer = dialog.querySelector(".kv2ps-comparison-close");
+      var stage = dialog.querySelector(".kv2ps-comparison-stage");
+      var images = Array.from(comparison.querySelectorAll("img"));
+      var originalSizes = images.map(function (img) { return img.getAttribute("sizes"); });
+      var split = 50;
+      opener.hidden = false;
+      opener.addEventListener("click", function () {
+        split = range.value > 0 && range.value < 100 ? range.value : 50;
+        slot.style.height = slot.getBoundingClientRect().height + "px";
+        stage.appendChild(comparison);
+        images.forEach(function (img) { img.sizes = "100vw"; });
+        update();
+        dialog.showModal();
+        closer.focus({preventScroll: true});
+      });
+      modes.forEach(function (button) {
+        button.addEventListener("click", function () {
+          if (range.value > 0 && range.value < 100) split = range.value;
+          range.value = button.dataset.position === "50" ? split : button.dataset.position;
+          update();
+        });
+      });
+      closer.addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("close", function () {
+        slot.appendChild(comparison);
+        slot.style.height = "";
+        images.forEach(function (img, i) {
+          if (originalSizes[i] === null) img.removeAttribute("sizes");
+          else img.setAttribute("sizes", originalSizes[i]);
+        });
+        opener.focus({preventScroll: true});
       });
     });
   }

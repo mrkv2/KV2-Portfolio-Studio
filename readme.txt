@@ -3,7 +3,7 @@ Contributors: kv2
 Tags: portfolio, seo, image metadata, exif, rank math
 Requires at least: 6.5
 Requires PHP: 7.4
-Stable tag: 1.4.0-t92.1
+Stable tag: 1.5.0-t92.1
 License: Proprietary
 
 Portfolio de réalisations SEO-first, profils métiers, import Astra Portfolio et flux de métadonnées d’images avec ChatGPT.
@@ -20,6 +20,10 @@ Portfolio de réalisations SEO-first, profils métiers, import Astra Portfolio e
 Le plugin ne supprime aucune donnée à la désinstallation. Le module EXIF lit le fichier original mais ne le réécrit pas dans la version 1.1.
 
 == Changelog ==
+
+= 1.5.0-t92.1 =
+* Comparaison agrandie, commandes Avant et Après, navigation descriptive et lieux sur les fiches associées.
+* Devis contextualisé avec référence de la réalisation et photo facultative dans Contact Form 7.
 
 = 1.4.0-t92.1 =
 * Note individuelle et logo sous l’introduction, capture et avis complet en bas de fiche.

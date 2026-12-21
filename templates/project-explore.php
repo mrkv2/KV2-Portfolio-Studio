@@ -14,7 +14,8 @@ foreach ( array( 'kv2_service', 'kv2_meuble', 'kv2_style', 'kv2_technique', 'kv2
 		continue;
 	}
 	foreach ( $terms as $term ) {
-		$url = get_term_meta( $term->term_id, '_kv2ps_landing_url', true );
+		$landing = get_term_meta( $term->term_id, '_kv2ps_landing_url', true );
+		$url = $landing;
 		if ( ! $url && $object->publicly_queryable ) {
 			$url = get_term_link( $term );
 		}
@@ -25,7 +26,7 @@ foreach ( array( 'kv2_service', 'kv2_meuble', 'kv2_style', 'kv2_technique', 'kv2
 			continue;
 		}
 		$label = 'kv2_ville' === $tax ? __( 'Lieux', 'kv2-portfolio-studio' ) : $object->labels->singular_name;
-		$groups[ $label ][] = array( 'url' => $url, 'name' => $term->name );
+		$groups[ $label ][] = array( 'url' => $url, 'name' => KV2PS_Project_Labels::explore( $tax, $term, (bool) $landing ) );
 		if ( 'kv2_ville' === $tax ) {
 			$place = KV2PS_Post_Types::term_location( $term );
 			$linked_city = $linked_city || ( $address['city'] && sanitize_title( $address['city'] ) === sanitize_title( $place['city'] ) );
