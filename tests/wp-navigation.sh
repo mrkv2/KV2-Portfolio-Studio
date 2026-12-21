@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Run only against a fresh database and disposable WordPress document root on CI.
+set -euo pipefail
+repo="$PWD"
+site_dir="$(mktemp -d)"
+export KV2PS_TEST_MANIFEST="$site_dir/../kv2ps-nav-fixture-$$.json"
+trap 'if [[ -n ${wp_pid:-} ]]; then kill "$wp_pid" 2>/dev/null || true; fi' EXIT
+cd "$site_dir"
+wp core download --quiet
+wp config create --dbname=kv2ps_ci --dbuser=root --dbpass=root --quiet
+wp db create --quiet
+wp core install --url=http://127.0.0.1:8123 --title=Atelier --admin_user=atelier --admin_password=ephemeral-test-only --admin_email=fixture@example.test --skip-email --quiet
+wp theme install astra --activate --quiet
+ln -s "$repo" wp-content/plugins/kv2-portfolio-studio
+wp plugin activate kv2-portfolio-studio --quiet
+wp rewrite structure '/%postname%/' --quiet
+wp eval-file "$repo/tests/wp-navigation-fixture.php"
+wp rewrite flush --quiet
+wp server --host=127.0.0.1 --port=8123 > "$site_dir/server.log" 2>&1 &
+wp_pid=$!
+for i in {1..15}; do if curl -sf http://127.0.0.1:8123/ -o /dev/null; then break; fi; sleep 1; done
+php "$repo/tests/wp-navigation-check.php"
+python3 "$repo/tests/wp-grid-check.py" "$site_dir" "$KV2PS_TEST_MANIFEST"

@@ -54,6 +54,7 @@ while ( have_posts() ) :
 		__( 'État initial', 'kv2-portfolio-studio' ) => get_post_meta( $post_id, '_kv2ps_initial_state', true ),
 		__( 'Contraintes particulières', 'kv2-portfolio-studio' ) => get_post_meta( $post_id, '_kv2ps_constraints', true ),
 	) );
+	$review = KV2PS_Testimonial::for_project( $post_id, $confidential );
 	$video_html = KV2PS_Project_Videos::render_videos_section( $post_id );
 	$pair_film_and_story = $stories && $video_html && 1 === count( KV2PS_Project_Videos::get_video_ids( $post_id ) );
 	?>
@@ -67,6 +68,7 @@ while ( have_posts() ) :
 							<h1><?php the_title(); ?></h1>
 							<?php if ( $excerpt ) : ?><p class="kv2ps-intro"><?php echo esc_html( $excerpt ); ?></p>
 							<?php elseif ( $body_in_header ) : ?><div class="kv2ps-intro"><?php the_content(); ?></div><?php endif; ?>
+							<?php include KV2PS_DIR . 'templates/review-band.php'; ?>
 							<?php if ( $project_date ) : ?><p class="kv2ps-opening-date"><time datetime="<?php echo esc_attr( $project_date ); ?>"><?php echo esc_html( wp_date( 'F Y', strtotime( $project_date ) ) ); ?></time></p><?php endif; ?>
 						</div>
 						<?php if ( $pair_count ) : ?>
@@ -81,6 +83,7 @@ while ( have_posts() ) :
 			</header>
 
 			<div class="kv2ps-atelier-wrap kv2ps-project-sections">
+				<?php include KV2PS_DIR . 'templates/project-explore.php'; ?>
 				<?php include KV2PS_DIR . 'templates/project-photos.php'; ?>
 				<?php if ( $stories || $video_html ) : ?>
 					<div class="kv2ps-workshop<?php echo $pair_film_and_story ? ' has-film-and-story' : ''; ?>">
@@ -133,47 +136,23 @@ while ( have_posts() ) :
 		endif;
 		?>
 
-		<?php
-		$service_ids = wp_get_post_terms( $post_id, 'kv2_service', array( 'fields' => 'ids' ) );
-		$related_args = array(
-			'post_type'           => KV2PS_Post_Types::POST_TYPE,
-			'post_status'         => 'publish',
-			'posts_per_page'      => 3,
-			'post__not_in'        => array( $post_id ),
-			'ignore_sticky_posts' => true,
-			'meta_query'          => array(
-				'relation' => 'AND',
-				array(
-					'key'     => '_thumbnail_id',
-					'compare' => 'EXISTS',
-				),
-				array(
-					'relation' => 'OR',
-					array( 'key' => '_kv2ps_publication_mode', 'compare' => 'NOT EXISTS' ),
-					array( 'key' => '_kv2ps_publication_mode', 'value' => KV2PS_Compatibility::MODE_GALLERY, 'compare' => '!=' ),
-				),
-			),
-		);
-		if ( ! is_wp_error( $service_ids ) && $service_ids ) {
-			$related_args['tax_query'] = array(
-				array(
-					'taxonomy' => 'kv2_service',
-					'field'    => 'term_id',
-					'terms'    => $service_ids,
-				),
-			);
-		}
-		$related = new WP_Query( $related_args );
-		if ( $related->have_posts() ) :
-			?>
-			<section class="kv2ps-related" aria-labelledby="kv2ps-related-title"><div class="kv2ps-container"><div class="kv2ps-related__header"><div><h2 id="kv2ps-related-title"><?php esc_html_e( 'D’autres réalisations', 'kv2-portfolio-studio' ); ?></h2></div><?php if ( $portfolio_url ) : ?><a class="kv2ps-related__all" href="<?php echo esc_url( $portfolio_url ); ?>"><?php esc_html_e( 'Toutes les réalisations', 'kv2-portfolio-studio' ); ?> <span aria-hidden="true">→</span></a><?php endif; ?></div><div class="kv2ps-grid kv2ps-layout-masonry kv2ps-cols-3 kv2ps-ratio-auto kv2ps-card-style-classic">
-			<?php while ( $related->have_posts() ) : $related->the_post(); KV2PS_Plugin::instance()->render_card(); endwhile; ?>
-			</div></div></section>
-			<?php
-		endif;
-		wp_reset_postdata();
-		?>
-		<?php if ( $portfolio_url ) : ?><nav class="kv2ps-back-bar" aria-label="<?php esc_attr_e( 'Retour au portfolio', 'kv2-portfolio-studio' ); ?>"><div class="kv2ps-container"><a class="kv2ps-back-link" href="<?php echo esc_url( $portfolio_url ); ?>"><span aria-hidden="true">←</span> <?php esc_html_e( 'Retour à toutes les réalisations', 'kv2-portfolio-studio' ); ?></a></div></nav><?php endif; ?>
+		<?php $related_ids = KV2PS_Related::project_ids( $post_id ); ?>
+		<?php if ( $related_ids ) : ?>
+			<section class="kv2ps-related" aria-labelledby="kv2ps-related-title"><div class="kv2ps-atelier-wrap">
+				<h2 id="kv2ps-related-title"><?php esc_html_e( 'D’autres réalisations', 'kv2-portfolio-studio' ); ?></h2>
+				<div class="kv2ps-related-grid kv2ps-card-style-classic">
+					<?php
+					$related = new WP_Query( array( 'post_type' => KV2PS_Post_Types::POST_TYPE, 'post_status' => 'publish', 'post__in' => $related_ids, 'orderby' => 'post__in', 'posts_per_page' => count( $related_ids ), 'no_found_rows' => true ) );
+					while ( $related->have_posts() ) {
+						$related->the_post();
+						KV2PS_Plugin::instance()->render_card();
+					}
+					wp_reset_postdata();
+					?>
+				</div>
+			</div></section>
+		<?php endif; ?>
+		<?php if ( $portfolio_url ) : ?><nav class="kv2ps-back-bar" aria-label="<?php esc_attr_e( 'Retour au portfolio', 'kv2-portfolio-studio' ); ?>"><div class="kv2ps-container"><a class="kv2ps-back-link" href="<?php echo esc_url( $portfolio_url ); ?>"><?php esc_html_e( 'Toutes les réalisations', 'kv2-portfolio-studio' ); ?> <span aria-hidden="true">→</span></a></div></nav><?php endif; ?>
 
 	</main>
 	<?php

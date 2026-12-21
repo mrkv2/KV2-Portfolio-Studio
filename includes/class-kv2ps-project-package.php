@@ -208,7 +208,7 @@ final class KV2PS_Project_Package {
 		}
 		self::apply_testimonial( $post_id, isset( $project['testimonial'] ) ? $project['testimonial'] : array(), $dry_run, $report );
 		self::apply_cta( $post_id, isset( $project['cta'] ) ? $project['cta'] : array(), $dry_run, $report );
-		self::apply_taxonomies( $post_id, isset( $project['taxonomies'] ) ? $project['taxonomies'] : array(), $dry_run, $report, ! empty( $location['city'] ) );
+		self::apply_taxonomies( $post_id, isset( $project['taxonomies'] ) ? $project['taxonomies'] : array(), $dry_run, $report );
 		self::apply_location( $post_id, $location, $dry_run, $report );
 		self::apply_seo( $post_id, isset( $project['seo'] ) ? $project['seo'] : array(), $dry_run );
 		self::apply_images( $post_id, isset( $project['images'] ) ? $project['images'] : array(), $dry_run, $report );
@@ -375,7 +375,7 @@ final class KV2PS_Project_Package {
 		}
 	}
 
-	private static function apply_taxonomies( $post_id, $taxonomies, $dry_run, &$report, $skip_city = false ) {
+	private static function apply_taxonomies( $post_id, $taxonomies, $dry_run, &$report ) {
 		if ( ! is_array( $taxonomies ) ) {
 			return;
 		}
@@ -391,7 +391,7 @@ final class KV2PS_Project_Package {
 					}
 				}
 			}
-			if ( ( $skip_city && 'kv2_ville' === $taxonomy ) || empty( $values ) || ! is_array( $values ) ) {
+			if ( empty( $values ) || ! is_array( $values ) ) {
 				continue;
 			}
 			$term_ids = array();
@@ -402,7 +402,7 @@ final class KV2PS_Project_Package {
 					continue;
 				}
 				if ( 'kv2_ville' === $taxonomy ) {
-					$slug = KV2PS_Post_Types::city_slug( $name );
+					$slug = is_array( $term_data ) && ! empty( $term_data['slug'] ) ? $slug : KV2PS_Post_Types::city_slug( $name );
 				}
 				++$report['term_count'];
 				if ( $dry_run ) {

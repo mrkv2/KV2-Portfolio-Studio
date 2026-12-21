@@ -159,7 +159,7 @@ final class KV2PS_SEO {
 	}
 
 	private static function has_filter_parameters() {
-		return ! empty( $_GET['kv2ps_service'] ) || ! empty( $_GET['kv2ps_search'] );
+		return ! empty( $_GET['kv2ps_term'] ) || ! empty( $_GET['kv2ps_service'] ) || ! empty( $_GET['kv2ps_search'] );
 	}
 
 	private static function same_url_path( $first, $second ) {

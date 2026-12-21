@@ -300,7 +300,7 @@ final class KV2PS_Admin {
 			<p><label for="kv2ps-location-department"><?php esc_html_e( 'Département', 'kv2-portfolio-studio' ); ?></label><input id="kv2ps-location-department" name="kv2ps_location_department" type="text" value="<?php echo esc_attr( $location['department'] ); ?>" placeholder="Ex. 92" inputmode="text" maxlength="3"></p>
 			<p><label for="kv2ps-location-postal-code"><?php esc_html_e( 'Code postal', 'kv2-portfolio-studio' ); ?></label><input id="kv2ps-location-postal-code" name="kv2ps_location_postal_code" type="text" value="<?php echo esc_attr( $location['postal_code'] ); ?>" placeholder="Ex. 92200" autocomplete="postal-code" maxlength="12"></p>
 		</div>
-		<p class="description"><?php esc_html_e( 'Saisissez la ville une seule fois. Le plugin crée ou réutilise le bon terme et garde le code postal séparé.', 'kv2-portfolio-studio' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Cette adresse décrit le chantier. Dans le panneau Lieux, cochez les villes et départements à relier dans la navigation.', 'kv2-portfolio-studio' ); ?></p>
 		<p><label><input name="kv2ps_confidential" type="checkbox" value="1" <?php checked( get_post_meta( $post->ID, '_kv2ps_confidential', true ), '1' ); ?>> <strong><?php esc_html_e( 'Projet confidentiel : masquer l’identité et la localisation précise', 'kv2-portfolio-studio' ); ?></strong></label></p>
 		<?php
 	}
@@ -383,7 +383,7 @@ final class KV2PS_Admin {
 			<p class="kv2ps-field"><label for="kv2ps-testimonial"><strong><?php esc_html_e( 'Citation', 'kv2-portfolio-studio' ); ?></strong></label><textarea id="kv2ps-testimonial" name="kv2ps_testimonial" rows="3"><?php echo esc_textarea( get_post_meta( $post->ID, '_kv2ps_testimonial', true ) ); ?></textarea></p>
 			<div class="kv2ps-inline-fields">
 				<p><label for="kv2ps-testimonial-author"><?php esc_html_e( 'Nom affiché', 'kv2-portfolio-studio' ); ?></label><input id="kv2ps-testimonial-author" name="kv2ps_testimonial_author" type="text" value="<?php echo esc_attr( get_post_meta( $post->ID, '_kv2ps_testimonial_author', true ) ); ?>" placeholder="<?php echo esc_attr( $roofing ? __( 'Client à Chaville', 'kv2-portfolio-studio' ) : __( 'Cliente dans votre zone d’intervention', 'kv2-portfolio-studio' ) ); ?>"></p>
-				<p><label for="kv2ps-testimonial-source"><?php esc_html_e( 'Source', 'kv2-portfolio-studio' ); ?></label><input id="kv2ps-testimonial-source" name="kv2ps_testimonial_source" type="text" value="<?php echo esc_attr( get_post_meta( $post->ID, '_kv2ps_testimonial_source', true ) ); ?>" placeholder="Google, e-mail…"></p>
+				<p><label for="kv2ps-testimonial-source"><?php esc_html_e( 'Source', 'kv2-portfolio-studio' ); ?></label><input id="kv2ps-testimonial-source" name="kv2ps_testimonial_source" type="text" value="<?php echo esc_attr( get_post_meta( $post->ID, '_kv2ps_testimonial_source', true ) ); ?>" list="kv2ps-review-sources" placeholder="Google, La Poste…"><datalist id="kv2ps-review-sources"><option value="Google"></option><option value="La Poste"></option><option value="Hauts-de-Seine Services"></option></datalist></p>
 				<p><label for="kv2ps-testimonial-source-url"><?php esc_html_e( 'Lien de l’avis', 'kv2-portfolio-studio' ); ?></label><input id="kv2ps-testimonial-source-url" name="kv2ps_testimonial_source_url" type="url" value="<?php echo esc_attr( get_post_meta( $post->ID, '_kv2ps_testimonial_source_url', true ) ); ?>"></p>
 				<p><label for="kv2ps-testimonial-rating"><?php esc_html_e( 'Note sur 5', 'kv2-portfolio-studio' ); ?></label><input id="kv2ps-testimonial-rating" max="5" min="1" name="kv2ps_testimonial_rating" type="number" value="<?php echo esc_attr( get_post_meta( $post->ID, '_kv2ps_testimonial_rating', true ) ); ?>"></p>
 				<p><label for="kv2ps-testimonial-date"><?php esc_html_e( 'Date', 'kv2-portfolio-studio' ); ?></label><input id="kv2ps-testimonial-date" name="kv2ps_testimonial_date" type="date" value="<?php echo esc_attr( get_post_meta( $post->ID, '_kv2ps_testimonial_date', true ) ); ?>"></p>
@@ -486,7 +486,7 @@ final class KV2PS_Admin {
 			'department'  => isset( $_POST['kv2ps_location_department'] ) ? sanitize_text_field( wp_unslash( $_POST['kv2ps_location_department'] ) ) : '',
 			'postal_code' => isset( $_POST['kv2ps_location_postal_code'] ) ? sanitize_text_field( wp_unslash( $_POST['kv2ps_location_postal_code'] ) ) : '',
 		);
-		$location_result = KV2PS_Post_Types::set_location( $post_id, $location );
+		$location_result = isset( $_POST['kv2ps_location_city'] ) ? KV2PS_Post_Types::set_location( $post_id, $location, false ) : true;
 		if ( is_wp_error( $location_result ) ) {
 			set_transient( 'kv2ps_location_error_' . get_current_user_id(), $location_result->get_error_message(), MINUTE_IN_SECONDS );
 		}

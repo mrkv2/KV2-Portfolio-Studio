@@ -23,7 +23,7 @@ final class KV2PS_Post_Types {
 
 		return array(
 			'kv2_service'   => array( 'Services', 'Service', true, 'service-realisation' ),
-			'kv2_ville'     => array( 'Villes', 'Ville', false, 'ville-realisation' ),
+			'kv2_ville'     => array( 'Lieux', 'Lieu', true, 'ville-realisation' ),
 			'kv2_meuble'    => array( 'Types de meuble', 'Type de meuble', true, 'meuble-realisation' ),
 			'kv2_style'     => array( 'Styles', 'Style', false, 'style-realisation' ),
 			'kv2_technique' => array( 'Techniques', 'Technique', false, 'technique-realisation' ),
@@ -127,8 +127,7 @@ final class KV2PS_Post_Types {
 			);
 
 			if ( 'kv2_ville' === $taxonomy ) {
-				// La localisation est saisie une seule fois dans un bloc dédié.
-				$args['meta_box_cb'] = false;
+				// Let WordPress manage multiple geographic terms in both editors.
 				$args['rest_base']   = 'kv2_ville_terms';
 			}
 
@@ -274,9 +273,9 @@ final class KV2PS_Post_Types {
 			'postal_code' => self::sanitize_postal_code( get_post_meta( $post_id, '_kv2ps_postal_code', true ) ),
 		);
 
-		if ( ! $location['city'] ) {
+		if ( ! $location['city'] && ! get_post_meta( $post_id, '_kv2ps_address_set', true ) ) {
 			$terms = wp_get_post_terms( $post_id, 'kv2_ville' );
-			if ( ! is_wp_error( $terms ) && $terms ) {
+			if ( ! is_wp_error( $terms ) && 1 === count( $terms ) && ! self::is_area_term( $terms[0] ) ) {
 				$parsed                  = self::parse_city_label( $terms[0]->name );
 				$location['city']        = $parsed['city'];
 				$location['department']  = $location['department'] ?: $parsed['department'];
@@ -286,42 +285,34 @@ final class KV2PS_Post_Types {
 		return $location;
 	}
 
-	public static function set_location( $post_id, $location ) {
-		$location    = is_array( $location ) ? $location : array();
-		$raw_city    = isset( $location['city'] ) ? sanitize_text_field( $location['city'] ) : '';
-		$parsed      = self::parse_city_label( $raw_city );
-		$city        = $parsed['city'];
-		$department  = isset( $location['department'] ) ? self::sanitize_department( $location['department'] ) : '';
-		$department  = $department ?: $parsed['department'];
-		$postal_code = isset( $location['postal_code'] ) ? self::sanitize_postal_code( $location['postal_code'] ) : '';
+	/** A named department or parent area is never a substitute for the project city. */
+	public static function is_area_term( $term ) {
+		$name = trim( $term->name );
+		return (bool) preg_match( '/^(?:hauts.de.seine|yvelines|val.d.oise|seine.saint.denis|val.de.marne|île.de.france|département\b|[0-9]{2,3}$)|\bdépartement\b/iu', $name );
+	}
 
-		if ( ! $city ) {
-			$cleared = wp_set_object_terms( $post_id, array(), 'kv2_ville', false );
-			if ( is_wp_error( $cleared ) ) {
-				return $cleared;
+	public static function set_location( $post_id, $location, $assign_city = true ) {
+		$parsed = self::parse_city_label( $location['city'] ?? '' );
+		$city   = $parsed['city'];
+		$dept   = self::sanitize_department( $location['department'] ?? '' ) ?: $parsed['department'];
+		$postal = self::sanitize_postal_code( $location['postal_code'] ?? '' );
+		$term   = 0;
+		// Native editor owns its complete selection. Imports can additionally attach the canonical city.
+		if ( $assign_city && $city ) {
+			$term = self::ensure_term( self::city_label( $city, $dept ), 'kv2_ville', self::city_slug( $city ) );
+			if ( is_wp_error( $term ) ) {
+				return $term;
 			}
-			delete_post_meta( $post_id, '_kv2ps_city' );
-			delete_post_meta( $post_id, '_kv2ps_department' );
-			delete_post_meta( $post_id, '_kv2ps_postal_code' );
-			return 0;
+			$result = wp_set_object_terms( $post_id, array( (int) $term ), 'kv2_ville', true );
+			if ( is_wp_error( $result ) ) {
+				return $result;
+			}
 		}
-
-		$label   = self::city_label( $city, $department );
-		$term_id = self::ensure_term( $label, 'kv2_ville', self::city_slug( $city ) );
-		if ( is_wp_error( $term_id ) ) {
-			return $term_id;
-		}
-
-		$assigned = wp_set_object_terms( $post_id, array( $term_id ), 'kv2_ville', false );
-		if ( is_wp_error( $assigned ) ) {
-			return $assigned;
-		}
-
-		update_post_meta( $post_id, '_kv2ps_city', $city );
-		self::update_or_delete_meta( $post_id, '_kv2ps_department', $department );
-		self::update_or_delete_meta( $post_id, '_kv2ps_postal_code', $postal_code );
-
-		return $term_id;
+		self::update_or_delete_meta( $post_id, '_kv2ps_city', $city );
+		self::update_or_delete_meta( $post_id, '_kv2ps_department', $dept );
+		self::update_or_delete_meta( $post_id, '_kv2ps_postal_code', $postal );
+		update_post_meta( $post_id, '_kv2ps_address_set', '1' );
+		return $term;
 	}
 
 	public static function ensure_term( $name, $taxonomy, $slug = '' ) {

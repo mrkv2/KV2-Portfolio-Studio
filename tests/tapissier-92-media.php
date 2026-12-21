@@ -2,6 +2,13 @@
 /** Exercise the actual review template and video renderer with WordPress media fixtures. */
 
 define( 'ABSPATH', __DIR__ . '/' );
+define( 'KV2PS_DIR', dirname( __DIR__ ) . '/' );
+require_once KV2PS_DIR . 'includes/class-kv2ps-testimonial.php';
+require_once KV2PS_DIR . 'includes/class-kv2ps-related.php';
+function remove_accents( $s ) { return iconv( 'UTF-8', 'ASCII//TRANSLIT//IGNORE', $s ); }
+function wp_parse_url( $s, $component ) { return parse_url( $s, $component ); }
+function wp_trim_words( $s, $limit, $more ) { $words = explode( ' ', $s ); return count( $words ) > $limit ? implode( ' ', array_slice( $words, 0, $limit ) ) . $more : $s; }
+function wp_list_pluck( $items, $field ) { return array_column( $items, $field ); }
 require_once dirname( __DIR__ ) . '/includes/class-kv2ps-post-types.php';
 require_once dirname( __DIR__ ) . '/includes/class-kv2ps-project-videos.php';
 
@@ -30,6 +37,7 @@ function kv2_test_expect( $condition, $message ) {
 function kv2_review_fixture( $meta, $confidential = false ) {
 	$post_id = 1;
 	$GLOBALS['media_meta'][1] = $meta;
+	$review = KV2PS_Testimonial::for_project( $post_id, $confidential );
 	ob_start();
 	include dirname( __DIR__ ) . '/templates/testimonial.php';
 	return trim( ob_get_clean() );
@@ -66,6 +74,13 @@ kv2_test_expect( false !== strpos( kv2_review_fixture( $meta ), 'data-id="14"' )
 $meta['_kv2ps_testimonial_visibility'] = 'anonymous';
 $GLOBALS['fixture_post']['post_name'] = 'renamed-project';
 kv2_test_expect( false === strpos( kv2_review_fixture( $meta ), '<a ' ), 'Stored visibility must survive a slug change.' );
+foreach ( array( 'Google Maps' => 'google', 'La Poste' => 'la-poste', 'Hauts-de-Seine Services' => 'hauts-de-seine-services' ) as $source => $brand ) {
+	$meta['_kv2ps_testimonial_source'] = $source;
+	$html = kv2_review_fixture( $meta );
+	kv2_test_expect( false !== strpos( $html, 'kv2ps-review-mark--' . $brand ) && false === strpos( $html, 'example.test' ), 'Anonymous review exposes only the recognized platform.' );
+}
+$meta['_kv2ps_testimonial_source'] = 'Identifying text';
+kv2_test_expect( false === strpos( kv2_review_fixture( $meta ), 'Identifying' ), 'Unrecognized private labels must be hidden.' );
 unset( $meta['_kv2ps_testimonial_consent'] );
 kv2_test_expect( '' === kv2_review_fixture( $meta ), 'Consent also protects the screenshot.' );
 $GLOBALS['media_meta'][1] = array( '_kv2ps_video_ids' => array( 13, 11, 12, 13 ) );

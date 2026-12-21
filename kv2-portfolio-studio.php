@@ -2,7 +2,7 @@
 /**
  * Plugin Name: KV2 Portfolio Studio
  * Description: Portfolio de réalisations SEO-first, profils métiers, import Astra Portfolio et flux de métadonnées d’images avec ChatGPT.
- * Version: 1.3.0-t92.1
+ * Version: 1.4.0-t92.1
  * Author: KV2 – Agence Digitale 360°
  * Text Domain: kv2-portfolio-studio
  * Requires at least: 6.5
@@ -12,12 +12,14 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'KV2PS_VERSION', '1.3.0-t92.1' );
+define( 'KV2PS_VERSION', '1.4.0-t92.1' );
 define( 'KV2PS_FILE', __FILE__ );
 define( 'KV2PS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KV2PS_URL', plugin_dir_url( __FILE__ ) );
 
 require_once KV2PS_DIR . 'includes/class-kv2ps-post-types.php';
+require_once KV2PS_DIR . 'includes/class-kv2ps-testimonial.php';
+require_once KV2PS_DIR . 'includes/class-kv2ps-related.php';
 require_once KV2PS_DIR . 'includes/class-kv2ps-json.php';
 require_once KV2PS_DIR . 'includes/class-kv2ps-image-metadata.php';
 require_once KV2PS_DIR . 'includes/class-kv2ps-importer.php';

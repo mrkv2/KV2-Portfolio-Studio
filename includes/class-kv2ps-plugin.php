@@ -196,7 +196,8 @@ final class KV2PS_Plugin {
 		if ( self::PROFILE_ROOFING === $profile ) {
 			$protected_page = self::detect_published_page( 'realisations-couvreur' ) ?: $protected_page;
 		}
-		$existing_page = $protected_page ?: self::detect_published_page( self::PROFILE_ROOFING === $profile ? 'realisations-couvreur' : 'realisation-tapisserie' );
+		$catalogue = self::PROFILE_UPHOLSTERY === $profile ? self::detect_published_page( 'realisations-tapissier' ) : '';
+		$existing_page = $catalogue ?: ( $protected_page ?: self::detect_published_page( self::PROFILE_ROOFING === $profile ? 'realisations-couvreur' : 'realisation-tapisserie' ) );
 		return array(
 			'business_profile'           => $profile,
 			'archive_title'              => $profile_data['archive_title'],
@@ -305,7 +306,7 @@ final class KV2PS_Plugin {
 			'cta_text'                   => 'Chaise, fauteuil, canapé ou tapis — cannage, rempaillage et réfection complète.',
 			'cta_process_title'          => 'Comment ça se passe',
 			'cta_process_steps'          => "Vous envoyez des photos via le formulaire ou WhatsApp.\nNous vous donnons une estimation rapide.\nNous récupérons vos meubles sur rendez-vous.\nNous les livrons une fois restaurés.",
-			'cta_benefits'               => "Devis gratuit\nEnlèvement + livraison\nPaiement en 4 fois",
+			'cta_benefits'               => "Devis gratuit\nEnlèvement + livraison\nPaiement jusqu’à 12 fois avec Alma",
 			'cta_primary_label'          => 'Échanger sur WhatsApp',
 			'cta_secondary_label'        => 'Envoyer une demande',
 			'form_path'                  => '/contact/',
@@ -378,7 +379,23 @@ final class KV2PS_Plugin {
 	}
 
 	public static function settings() {
-		return wp_parse_args( get_option( 'kv2ps_settings', array() ), self::default_settings() );
+		$defaults = self::default_settings();
+		$settings = wp_parse_args( get_option( 'kv2ps_settings', array() ), $defaults );
+		// Resolve the real published catalogue, including sites carrying an obsolete stored URL.
+		$preferred = $defaults['portfolio_page_url'];
+		if ( rtrim( $preferred, '/' ) === rtrim( home_url( '/realisations-tapissier/' ), '/' ) ) {
+			$configured = $settings['portfolio_page_url'];
+			if ( $configured !== $preferred ) {
+				$id = $configured ? url_to_postid( $configured ) : 0;
+				if ( ! $id || 'page' !== get_post_type( $id ) || 'publish' !== get_post_status( $id ) ) {
+					$settings['portfolio_page_url'] = $preferred;
+				}
+			}
+		}
+		if ( isset( $settings['cta_benefits'] ) && self::PROFILE_UPHOLSTERY === self::business_profile( $settings ) ) {
+			$settings['cta_benefits'] = preg_replace( '/^Paiement en 4 fois(?=\r?$)/mu', 'Paiement jusqu’à 12 fois avec Alma', $settings['cta_benefits'] );
+		}
+		return $settings;
 	}
 
 	public function configure_archive_query( $query ) {
@@ -548,6 +565,14 @@ final class KV2PS_Plugin {
 		$taxonomy_atts            = $atts;
 		$taxonomy_atts['service'] = $active_service;
 		$tax_query                = KV2PS_Compatibility::shortcode_tax_query( $taxonomy_atts, $legacy_tax_query );
+		$linked_term = self::linked_portfolio_term();
+		if ( $linked_term ) {
+			$clause = array( 'taxonomy' => $linked_term->taxonomy, 'field' => 'term_id', 'terms' => array( $linked_term->term_id ) );
+			$tax_query = $tax_query ? array( 'relation' => 'AND', $tax_query, $clause ) : array( $clause );
+			if ( 'kv2_ville' === $linked_term->taxonomy ) {
+				$args['meta_query'] = array( 'relation' => 'OR', array( 'key' => '_kv2ps_confidential', 'compare' => 'NOT EXISTS' ), array( 'key' => '_kv2ps_confidential', 'value' => '1', 'compare' => '!=' ) );
+			}
+		}
 		if ( $tax_query ) {
 			$args['tax_query'] = $tax_query;
 		}
@@ -576,6 +601,9 @@ final class KV2PS_Plugin {
 				echo '<div class="kv2ps-lead">' . wp_kses_post( wpautop( $intro ) ) . '</div>';
 			}
 			echo '</header>';
+		}
+		if ( $linked_term ) {
+			echo '<p class="kv2ps-term-filter"><strong>' . esc_html( $linked_term->name ) . '</strong> · <a href="' . esc_url( $settings['portfolio_page_url'] ) . '">' . esc_html__( 'Toutes les réalisations', 'kv2-portfolio-studio' ) . '</a></p>';
 		}
 		if ( $query->have_posts() ) {
 			$next_url = $paged < (int) $query->max_num_pages ? add_query_arg( 'kv2ps_page', $paged + 1 ) : '';
@@ -615,6 +643,14 @@ final class KV2PS_Plugin {
 		wp_reset_postdata();
 
 		return ob_get_clean();
+	}
+
+	private static function linked_portfolio_term() {
+		if ( empty( $_GET['kv2ps_term'] ) || ! is_string( $_GET['kv2ps_term'] ) || ! ctype_digit( $_GET['kv2ps_term'] ) ) {
+			return null;
+		}
+		$term = get_term( (int) $_GET['kv2ps_term'] );
+		return $term && ! is_wp_error( $term ) && in_array( $term->taxonomy, KV2PS_Post_Types::taxonomies(), true ) ? $term : null;
 	}
 
 	public static function sanitize_display_settings( $values ) {

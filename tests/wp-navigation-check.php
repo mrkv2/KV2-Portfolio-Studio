@@ -1,0 +1,32 @@
+<?php
+/** Check links rendered by WordPress over HTTP, using the disposable test manifest. */
+$m = json_decode( file_get_contents( getenv( 'KV2PS_TEST_MANIFEST' ) ), true );
+function nav_expect( $condition, $message ) {
+	if ( ! $condition ) { throw new RuntimeException( $message ); }
+}
+function page_dom( $url ) {
+	nav_expect( 0 === strpos( $url, 'http://127.0.0.1:8123/' ), 'Expected a local test URL: ' . $url );
+	$html = file_get_contents( $url );
+	nav_expect( is_string( $html ) && false !== strpos( $http_response_header[0], '200' ), 'Bad HTTP response: ' . $url );
+	$d = new DOMDocument();
+	@$d->loadHTML( '<?xml encoding="utf-8" ?>' . $html );
+	return new DOMXPath( $d );
+}
+function hrefs( $xp, $query ) {
+	$out = array();
+	foreach ( $xp->query( $query ) as $link ) { $out[] = $link->getAttribute( 'href' ); }
+	return $out;
+}
+$x = page_dom( $m['case'] );
+$back = hrefs( $x, '//a[contains(@class,"kv2ps-portfolio-link") or contains(@class,"kv2ps-back-link")]' );
+nav_expect( $back === array( $m['catalogue'], $m['catalogue'] ), 'Both catalogue buttons must use the published page.' );
+$gallery = page_dom( $back[0] );
+nav_expect( $gallery->query( '//*[contains(@class,"kv2ps-collection")]' )->length > 0, 'Catalogue did not render.' );
+$links = hrefs( $x, '//nav[@class="kv2ps-explore"]//a' );
+nav_expect( 5 === count( array_unique( $links ) ), 'Expected service, style, seat, city and department links.' );
+$cards = hrefs( $x, '//div[contains(@class,"kv2ps-related-grid")]//h2/a' );
+nav_expect( $cards === $m['related'], 'Expected six distinct project destinations in ranked order.' );
+foreach ( array_unique( array_merge( $links, $cards ) ) as $url ) { page_dom( $url ); }
+nav_expect( $x->query( '//*[@id="kv2ps-avis-client"]' )->length === 1 && $x->query( '//aside[@class="kv2ps-review-band"]//a[@href="#kv2ps-avis-client"]' )->length === 1, 'Broken anonymous testimonial anchor.' );
+nav_expect( false !== strpos( $x->document->textContent, 'Paiement jusqu’à 12 fois avec Alma' ), 'Existing CTA benefit was not upgraded.' );
+echo "Both return buttons, five taxonomy links, six ranked project links, review anchor and Alma CTA passed.\n";

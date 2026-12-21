@@ -14,7 +14,7 @@ $contracts = array(
 	array( $completeness, 'wp_ajax_kv2ps_completeness_report', 'The publication checklist must expose a secured refresh endpoint.' ),
 	array( $completeness, "'optional'=> \$optional", 'Optional enrichments must be separated from publication essentials.' ),
 	array( $completeness, "'classification'", 'A realization must accept any relevant taxonomy as a useful classification.' ),
-	array( $post_types, "\$args['meta_box_cb'] = false", 'The native city taxonomy box must be replaced by one controlled location field.' ),
+	array( $post_types, "array( 'Lieux', 'Lieu', true", 'Places use a native hierarchical WordPress checklist.' ),
 	array( $admin, 'kv2ps-location-city', 'The editor must expose the dedicated searchable city field.' ),
 	array( $completeness, "'target' => '#kv2ps-project-location'", 'The checklist must point to the dedicated location panel.' ),
 	array( $admin_js, 'didPostSaveRequestSucceed', 'The checklist must refresh after a successful block-editor save.' ),

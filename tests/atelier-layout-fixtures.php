@@ -1,6 +1,7 @@
 <?php
 /** Render the shipped template with differently populated projects. Loaded after tapissier-92-media.php. */
-define( 'KV2PS_DIR', dirname( __DIR__ ) . '/' );
+function get_posts( $args ) { return array(); }
+function get_terms( $args ) { return array(); }
 require_once KV2PS_DIR . 'includes/class-kv2ps-plugin.php';
 class KV2PS_Compatibility {
 	const MODE_GALLERY = 'gallery';
@@ -51,6 +52,7 @@ $case_meta = array(
 	'_kv2ps_result' => 'Garniture remise en état.', '_kv2ps_materials' => 'Tissu Froca, finition passepoilée.',
 	'_kv2ps_initial_state' => 'Tissu ancien.', '_kv2ps_duration' => 'Six semaines.',
 	'_kv2ps_testimonial_consent' => 1, '_kv2ps_testimonial' => 'Excellente restauration.',
+	'_kv2ps_testimonial_source' => 'Google', '_kv2ps_testimonial_rating' => 5,
 	'_kv2ps_testimonial_author' => 'Private-name', '_kv2ps_testimonial_screenshot_id' => 11,
 	'_kv2ps_testimonial_source_url' => 'https://example.test/private-review',
 	'_kv2ps_city' => 'Meudon', '_kv2ps_department' => '92',
@@ -61,6 +63,9 @@ kv2_test_expect( 1 === substr_count( $full, 'type="range"' ) && 1 === substr_cou
 kv2_test_expect( false !== strpos( $full, 'has-film-and-story' ) && false !== strpos( $full, 'Six semaines.' ), 'Paired story and film with full-width facts.' );
 kv2_test_expect( false !== strpos( $full, 'kv2ps-review' ) && strpos( $full, 'kv2ps-review' ) < strpos( $full, '<section class="kv2ps-cta"' ), 'Contact should immediately follow the project and its review.' );
 kv2_test_expect( false === strpos( $full, 'Private-name' ) && false === strpos( $full, 'private-review' ), 'Anonymous mode must protect the rendered page.' );
+
+kv2_test_expect( false !== strpos( $full, '5 sur 5' ) && strpos( $full, 'kv2ps-review-band' ) < strpos( $full, 'type="range"' ), 'The individual score belongs directly under the introduction.' );
+kv2_test_expect( false !== strpos( $full, 'href="#kv2ps-avis-client"' ) && 1 === substr_count( $full, 'id="kv2ps-avis-client"' ), 'Anonymous band links to one full testimonial.' );
 
 $rich = '<h2>Contenu long</h2><p>Texte existant avec <a href="/fauteuils/">un lien</a>.</p>';
 $text_only = kv2_case_fixture( array( 'post_content' => $rich ) );

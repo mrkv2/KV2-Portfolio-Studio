@@ -38,3 +38,17 @@ jobs:
       - name: Responsive project layout
         if: matrix.php-version == '8.3'
         run: python3 tests/atelier-browser.py
+  wordpress-navigation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: wp-cli
+          extensions: mysqli, dom
+          coverage: none
+      - name: WordPress and Astra navigation
+        run: |
+          sudo systemctl start mysql
+          bash tests/wp-navigation.sh
