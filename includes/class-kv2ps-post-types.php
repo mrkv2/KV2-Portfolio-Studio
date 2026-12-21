@@ -157,6 +157,8 @@ final class KV2PS_Post_Types {
 			'_kv2ps_compare_slider' => 'boolean',
 			'_kv2ps_testimonial'   => 'string',
 			'_kv2ps_testimonial_screenshot_id' => 'integer',
+			'_kv2ps_testimonial_redacted_id'   => 'integer',
+			'_kv2ps_testimonial_visibility'    => 'string',
 			'_kv2ps_testimonial_author'     => 'string',
 			'_kv2ps_testimonial_source'     => 'string',
 			'_kv2ps_testimonial_source_url' => 'string',
@@ -213,7 +215,10 @@ final class KV2PS_Post_Types {
 			$mode = sanitize_key( $value );
 			return in_array( $mode, array( KV2PS_Compatibility::MODE_CASE_STUDY, KV2PS_Compatibility::MODE_GALLERY ), true ) ? $mode : KV2PS_Compatibility::MODE_CASE_STUDY;
 		}
-		if ( '_kv2ps_testimonial_screenshot_id' === $meta_key ) {
+		if ( '_kv2ps_testimonial_visibility' === $meta_key ) {
+			return 'public' === $value ? 'public' : 'anonymous';
+		}
+		if ( in_array( $meta_key, array( '_kv2ps_testimonial_screenshot_id', '_kv2ps_testimonial_redacted_id' ), true ) ) {
 			$id = absint( $value );
 			return $id && wp_attachment_is_image( $id ) ? $id : 0;
 		}
@@ -251,6 +256,15 @@ final class KV2PS_Post_Types {
 		}
 
 		return array_values( array_filter( array_unique( array_map( 'absint', $ids ) ) ) );
+	}
+
+	/** The Meudon case was approved for anonymous publication before this setting existed. */
+	public static function review_visibility( $post_id ) {
+		$visibility = get_post_meta( $post_id, '_kv2ps_testimonial_visibility', true );
+		if ( '' !== $visibility ) {
+			return 'public' === $visibility ? 'public' : 'anonymous';
+		}
+		return 'restauration-fauteuil-tonneau-art-deco-meudon' === get_post_field( 'post_name', $post_id ) ? 'anonymous' : 'public';
 	}
 
 	public static function get_location( $post_id ) {

@@ -8,15 +8,10 @@ $errors   = array();
 $contracts = array(
 	array( $css, '.single-kv2_realisation #content > .ast-container', 'Astra narrow containers must be neutralized on realization pages.' ),
 	array( $css, 'max-width: none !important;', 'The realization shell must be allowed to use the full viewport width.' ),
-	array( $css, '.kv2ps-project-layout', 'The editorial content and project details must use a dedicated responsive layout.' ),
-	array( $css, '.kv2ps-gallery-group:only-child', 'A single image group must not remain trapped in half of the page.' ),
-	array( $template, '$hero_image_id = get_post_thumbnail_id( $post_id );', 'The hero must start with the featured image.' ),
-	array( $template, '$hero_image_id = (int) reset( $after_ids );', 'The hero must fall back to the first after image.' ),
-	array( $template, "'loading' => 'eager'", 'The hero image must be loaded eagerly.' ),
-	array( $template, 'Retour à toutes les réalisations', 'The single template must provide a route back to the configured portfolio.' ),
-	array( $template, "__( 'Résultat final'", 'A project with only after images must not be labelled before/after.' ),
-	array( $css, '.kv2ps-project-layout--content-only', 'A content-only project must use the available width.' ),
-	array( $css, '.kv2ps-story--count-2', 'Two story cards must not leave an empty third column.' ),
+	array( $template, 'Retour à toutes les réalisations', 'The project must link back to the portfolio.' ),
+	array( $template, "'loading' => 'eager'", 'Opening artwork must be loaded eagerly.' ),
+	array( $template, 'post_password_required()', 'Protected case studies must respect the post password.' ),
+
 );
 
 foreach ( $contracts as $contract ) {
@@ -33,3 +28,4 @@ if ( $errors ) {
 echo "Single layout contract checks passed.\n";
 
 require __DIR__ . '/tapissier-92-media.php';
+require __DIR__ . '/atelier-layout-fixtures.php';

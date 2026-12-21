@@ -58,6 +58,8 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "visibility": { "enum": ["anonymous", "public"] },
+            "redacted_file": { "type": "string", "maxLength": 512 },
             "screenshot_file": { "type": "string", "maxLength": 512 },
             "quote": { "type": "string", "maxLength": 3000 },
             "author": { "type": "string", "maxLength": 200 },

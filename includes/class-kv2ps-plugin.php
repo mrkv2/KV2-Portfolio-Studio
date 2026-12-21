@@ -52,7 +52,15 @@ final class KV2PS_Plugin {
 				self::default_settings()
 			);
 		}
+		self::preserve_meudon_consent();
 		update_option( 'kv2ps_version', KV2PS_VERSION );
+	}
+
+	private static function preserve_meudon_consent() {
+		$project = get_page_by_path( 'restauration-fauteuil-tonneau-art-deco-meudon', OBJECT, array( KV2PS_Post_Types::POST_TYPE ) );
+		if ( $project ) {
+			add_post_meta( $project->ID, '_kv2ps_testimonial_visibility', 'anonymous', true );
+		}
 	}
 
 	public function maybe_upgrade() {
@@ -79,7 +87,7 @@ final class KV2PS_Plugin {
 			}
 		}
 
-		if ( $uses_legacy_defaults ) {
+		if ( $uses_legacy_defaults && version_compare( $installed_version, '1.2.3-t92.1', '<' ) ) {
 			$settings = array_merge(
 				$settings,
 				array(
@@ -177,6 +185,7 @@ final class KV2PS_Plugin {
 		}
 
 		update_option( 'kv2ps_settings', $settings );
+		self::preserve_meudon_consent();
 		update_option( 'kv2ps_version', KV2PS_VERSION );
 	}
 
@@ -340,6 +349,21 @@ final class KV2PS_Plugin {
 		if ( is_singular( KV2PS_Post_Types::POST_TYPE ) || is_post_type_archive( KV2PS_Post_Types::POST_TYPE ) || is_tax( KV2PS_Post_Types::taxonomies() ) || $has_shortcode ) {
 			$this->enqueue_styles();
 		}
+		if ( is_singular( KV2PS_Post_Types::POST_TYPE ) ) {
+			wp_enqueue_style( 'kv2ps-atelier', KV2PS_URL . 'assets/atelier.css', array( 'kv2ps-frontend' ), KV2PS_VERSION );
+		}
+	}
+
+	/** Promote one plain introductory paragraph, leaving blocks, embeds and rich content intact. */
+	public static function is_intro_content( $content ) {
+		$text = trim( $content );
+		if ( preg_match( '#^<!-- wp:paragraph -->\s*(.*?)\s*<!-- /wp:paragraph -->$#s', $text, $match ) ) {
+			$text = trim( $match[1] );
+		}
+		if ( preg_match( '#^<p>([^<>]*)</p>$#s', $text, $match ) ) {
+			$text = trim( $match[1] );
+		}
+		return '' !== $text && ! preg_match( '/[<>\[\]]|\R\s*\R|^https?:\/\//i', $text ) && 1 === preg_match( '/^.{1,600}$/us', $text );
 	}
 
 	private function enqueue_styles() {

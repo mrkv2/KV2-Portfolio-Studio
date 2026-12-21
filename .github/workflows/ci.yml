@@ -35,3 +35,6 @@ jobs:
         run: php tests/single-layout-contract.php
       - name: Editor experience contract
         run: php tests/editor-experience-contract.php
+      - name: Responsive project layout
+        if: matrix.php-version == '8.3'
+        run: python3 tests/atelier-browser.py

@@ -11,14 +11,18 @@ function esc_html_e( $s, $domain ) { echo esc_html( $s ); }
 function esc_attr( $s ) { return esc_html( $s ); }
 function esc_url( $s, $protocols = array() ) { return esc_attr( $s ); }
 function absint( $v ) { return abs( (int) $v ); }
+function get_post_field( $field, $id ) { return $GLOBALS['fixture_post'][ $field ] ?? ''; }
+function wp_get_post_terms( $id, $tax, $args = array() ) { return array(); }
+function is_wp_error( $value ) { return false; }
+function sanitize_text_field( $value ) { return trim( strip_tags( $value ) ); }
 function get_post_meta( $id, $key, $single ) { return $GLOBALS['media_meta'][ $id ][ $key ] ?? ''; }
-function wp_attachment_is_image( $id ) { return 11 === $id; }
-function wp_get_attachment_image( $id, $size, $icon, $attr ) { return '<img src="screen.jpg" alt="' . esc_attr( $attr['alt'] ) . '">'; }
+function wp_attachment_is_image( $id ) { return in_array( $id, array( 11, 14, 15 ), true ); }
+function wp_get_attachment_image( $id, $size, $icon, $attr ) { return '<img data-id="' . (int) $id . '" alt="' . esc_attr( $attr['alt'] ?? '' ) . '">'; }
 function get_post_type( $id ) { return in_array( $id, array( 11, 12, 13 ), true ) ? 'attachment' : 'post'; }
 function get_post_mime_type( $id ) { return array( 11 => 'image/jpeg', 12 => 'video/mp4', 13 => 'video/webm' )[ $id ]; }
 function wp_get_attachment_url( $id ) { return 'https://example.test/video-' . $id; }
 function wp_get_attachment_caption( $id ) { return ''; }
-function get_post_thumbnail_id( $id ) { return 0; }
+function get_post_thumbnail_id( $id ) { return 1 === $id ? ( $GLOBALS['fixture_featured'] ?? 0 ) : 0; }
 function wp_get_attachment_image_url( $id, $size ) { return false; }
 function kv2_test_expect( $condition, $message ) {
 	if ( ! $condition ) { throw new RuntimeException( $message ); }
@@ -50,6 +54,18 @@ $html = kv2_review_fixture( $meta, true );
 foreach ( array( '<img', 'example.test', 'Client anonyme', 'Google' ) as $private ) {
 	kv2_test_expect( false === strpos( $html, $private ), 'Confidential reviews must omit ' . $private );
 }
+$GLOBALS['fixture_post']['post_name'] = 'restauration-fauteuil-tonneau-art-deco-meudon';
+$meta['_kv2ps_city'] = 'Meudon';
+$meta['_kv2ps_department'] = '92';
+$html = kv2_review_fixture( $meta );
+kv2_test_expect( false !== strpos( $html, 'Client à Meudon (92)' ) && false === strpos( $html, '<img' ) && false === strpos( $html, '<a ' ), 'Anonymous legacy case must hide the original attachment and its source.' );
+$meta['_kv2ps_testimonial_redacted_id'] = 11;
+kv2_test_expect( false === strpos( kv2_review_fixture( $meta ), '<img' ), 'Original attachment cannot double as the redacted version.' );
+$meta['_kv2ps_testimonial_redacted_id'] = 14;
+kv2_test_expect( false !== strpos( kv2_review_fixture( $meta ), 'data-id="14"' ), 'Only a distinct redacted attachment may appear on an anonymous review.' );
+$meta['_kv2ps_testimonial_visibility'] = 'anonymous';
+$GLOBALS['fixture_post']['post_name'] = 'renamed-project';
+kv2_test_expect( false === strpos( kv2_review_fixture( $meta ), '<a ' ), 'Stored visibility must survive a slug change.' );
 unset( $meta['_kv2ps_testimonial_consent'] );
 kv2_test_expect( '' === kv2_review_fixture( $meta ), 'Consent also protects the screenshot.' );
 $GLOBALS['media_meta'][1] = array( '_kv2ps_video_ids' => array( 13, 11, 12, 13 ) );

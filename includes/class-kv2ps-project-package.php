@@ -263,14 +263,19 @@ final class KV2PS_Project_Package {
 	}
 
 	private static function apply_testimonial( $post_id, $testimonial, $dry_run, &$report ) {
-		if ( ! is_array( $testimonial ) || ( empty( $testimonial['quote'] ) && empty( $testimonial['screenshot_file'] ) ) ) {
+		if ( ! is_array( $testimonial ) || ( empty( $testimonial['quote'] ) && empty( $testimonial['screenshot_file'] ) && empty( $testimonial['redacted_file'] ) ) ) {
 			return;
 		}
-		if ( ! empty( $testimonial['screenshot_file'] ) ) {
-			$images = self::resolve_media_files( array( $testimonial['screenshot_file'] ), 'image', $report );
-			if ( $images && ! $dry_run ) {
-				update_post_meta( $post_id, '_kv2ps_testimonial_screenshot_id', $images[0] );
+		foreach ( array( 'screenshot_file' => '_kv2ps_testimonial_screenshot_id', 'redacted_file' => '_kv2ps_testimonial_redacted_id' ) as $field => $meta_key ) {
+			if ( ! empty( $testimonial[ $field ] ) ) {
+				$images = self::resolve_media_files( array( $testimonial[ $field ] ), 'image', $report );
+				if ( $images && ! $dry_run ) {
+					update_post_meta( $post_id, $meta_key, $images[0] );
+				}
 			}
+		}
+		if ( isset( $testimonial['visibility'] ) && ! $dry_run ) {
+			update_post_meta( $post_id, '_kv2ps_testimonial_visibility', 'public' === $testimonial['visibility'] ? 'public' : 'anonymous' );
 		}
 		$map = array(
 			'quote'      => '_kv2ps_testimonial',
@@ -574,6 +579,8 @@ final class KV2PS_Project_Package {
 
 	private static function export_testimonial( $post_id ) {
 		return array(
+			'visibility' => $post_id ? KV2PS_Post_Types::review_visibility( $post_id ) : 'anonymous',
+			'redacted_file' => $post_id ? (string) get_post_meta( (int) get_post_meta( $post_id, '_kv2ps_testimonial_redacted_id', true ), '_wp_attached_file', true ) : '',
 			'screenshot_file' => $post_id ? (string) get_post_meta( (int) get_post_meta( $post_id, '_kv2ps_testimonial_screenshot_id', true ), '_wp_attached_file', true ) : '',
 			'quote'      => $post_id ? get_post_meta( $post_id, '_kv2ps_testimonial', true ) : '',
 			'author'     => $post_id ? get_post_meta( $post_id, '_kv2ps_testimonial_author', true ) : '',

@@ -7,17 +7,29 @@ if ( ! get_post_meta( $post_id, '_kv2ps_testimonial_consent', true ) ) {
 }
 
 $quote = trim( (string) get_post_meta( $post_id, '_kv2ps_testimonial', true ) );
-$image_id = $confidential ? 0 : (int) get_post_meta( $post_id, '_kv2ps_testimonial_screenshot_id', true );
-$source = $confidential ? '' : get_post_meta( $post_id, '_kv2ps_testimonial_source', true );
-$url = $confidential ? '' : esc_url( get_post_meta( $post_id, '_kv2ps_testimonial_source_url', true ), array( 'https', 'http' ) );
-$author = $confidential ? __( 'Client', 'kv2-portfolio-studio' ) : get_post_meta( $post_id, '_kv2ps_testimonial_author', true );
+$anonymous = 'anonymous' === KV2PS_Post_Types::review_visibility( $post_id );
+$private   = $confidential || $anonymous;
+$original  = (int) get_post_meta( $post_id, '_kv2ps_testimonial_screenshot_id', true );
+$image_id  = $anonymous ? (int) get_post_meta( $post_id, '_kv2ps_testimonial_redacted_id', true ) : $original;
+if ( $confidential || ( $anonymous && $image_id === $original ) ) {
+	$image_id = 0;
+}
+$source = $private ? '' : get_post_meta( $post_id, '_kv2ps_testimonial_source', true );
+$url = $private ? '' : esc_url( get_post_meta( $post_id, '_kv2ps_testimonial_source_url', true ), array( 'https', 'http' ) );
+$author = $private ? __( 'Client de l’atelier', 'kv2-portfolio-studio' ) : get_post_meta( $post_id, '_kv2ps_testimonial_author', true );
+if ( $anonymous && ! $confidential ) {
+	$location = KV2PS_Post_Types::get_location( $post_id );
+	if ( $location['city'] ) {
+		$author = sprintf( __( 'Client à %s', 'kv2-portfolio-studio' ), $location['city'] . ( $location['department'] ? ' (' . $location['department'] . ')' : '' ) );
+	}
+}
 $rating = (int) get_post_meta( $post_id, '_kv2ps_testimonial_rating', true );
-$date = get_post_meta( $post_id, '_kv2ps_testimonial_date', true );
+$date = $private ? '' : get_post_meta( $post_id, '_kv2ps_testimonial_date', true );
 $link_label = $source ? sprintf( __( 'Lire l’avis sur %s', 'kv2-portfolio-studio' ), $source ) : __( 'Lire l’avis original', 'kv2-portfolio-studio' );
 
 $image = '';
 if ( $image_id && wp_attachment_is_image( $image_id ) ) {
-	$alt = $quote ? '' : trim( (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) );
+	$alt = $private ? __( 'Avis client anonymisé', 'kv2-portfolio-studio' ) : ( $quote ? '' : trim( (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ) );
 	$image = wp_get_attachment_image( $image_id, 'large', false, array( 'alt' => $alt, 'loading' => 'lazy' ) );
 }
 if ( '' === $quote && ! $image ) {
