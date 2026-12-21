@@ -154,7 +154,9 @@ final class KV2PS_Post_Types {
 			'_kv2ps_department'    => 'string',
 			'_kv2ps_postal_code'   => 'string',
 			'_kv2ps_confidential'  => 'boolean',
+			'_kv2ps_compare_slider' => 'boolean',
 			'_kv2ps_testimonial'   => 'string',
+			'_kv2ps_testimonial_screenshot_id' => 'integer',
 			'_kv2ps_testimonial_author'     => 'string',
 			'_kv2ps_testimonial_source'     => 'string',
 			'_kv2ps_testimonial_source_url' => 'string',
@@ -201,7 +203,7 @@ final class KV2PS_Post_Types {
 		if ( in_array( $meta_key, array( '_kv2ps_before_images', '_kv2ps_after_images' ), true ) ) {
 			return self::sanitize_ids( $value );
 		}
-		if ( in_array( $meta_key, array( '_kv2ps_confidential', '_kv2ps_testimonial_consent', '_kv2ps_cta_override', '_kv2ps_cta_secondary_enabled' ), true ) ) {
+		if ( in_array( $meta_key, array( '_kv2ps_confidential', '_kv2ps_compare_slider', '_kv2ps_testimonial_consent', '_kv2ps_cta_override', '_kv2ps_cta_secondary_enabled' ), true ) ) {
 			return rest_sanitize_boolean( $value );
 		}
 		if ( in_array( $meta_key, array( '_kv2ps_testimonial_source_url', '_kv2ps_cta_form_url', '_kv2ps_destination_url' ), true ) ) {
@@ -210,6 +212,10 @@ final class KV2PS_Post_Types {
 		if ( '_kv2ps_publication_mode' === $meta_key ) {
 			$mode = sanitize_key( $value );
 			return in_array( $mode, array( KV2PS_Compatibility::MODE_CASE_STUDY, KV2PS_Compatibility::MODE_GALLERY ), true ) ? $mode : KV2PS_Compatibility::MODE_CASE_STUDY;
+		}
+		if ( '_kv2ps_testimonial_screenshot_id' === $meta_key ) {
+			$id = absint( $value );
+			return $id && wp_attachment_is_image( $id ) ? $id : 0;
 		}
 		if ( '_kv2ps_testimonial_rating' === $meta_key ) {
 			$rating = absint( $value );

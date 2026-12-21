@@ -3,7 +3,7 @@ Contributors: kv2
 Tags: portfolio, seo, image metadata, exif, rank math
 Requires at least: 6.5
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3-t92.1
 License: Proprietary
 
 Portfolio de réalisations SEO-first, profils métiers, import Astra Portfolio et flux de métadonnées d’images avec ChatGPT.
@@ -20,6 +20,9 @@ Portfolio de réalisations SEO-first, profils métiers, import Astra Portfolio e
 Le plugin ne supprime aucune donnée à la désinstallation. Le module EXIF lit le fichier original mais ne le réécrit pas dans la version 1.1.
 
 == Changelog ==
+
+= 1.2.3-t92.1 =
+* Tapissier 92 : vidéos depuis la médiathèque, capture d’avis cliquable et témoignage en pleine largeur.
 
 = 1.2.2 =
 * Reconstruit le paquet de mise à jour avec un seul dossier de plugin afin que WordPress remplace bien tous les fichiers.

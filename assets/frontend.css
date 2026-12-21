@@ -217,8 +217,9 @@
   gap: 28px;
 }
 .kv2ps-before-after {
-  aspect-ratio: 4/3;
-  margin: 0;
+  aspect-ratio: var(--kv2ps-ratio, 4/3);
+  width: min(100%, calc(78vh * var(--kv2ps-ratio, 4/3)));
+  margin: 0 auto;
   overflow: hidden;
   position: relative;
 }
@@ -1332,3 +1333,27 @@
     bottom: 82px;
   }
 }
+
+.kv2ps-review {
+  box-sizing: border-box;
+  width: 100%;
+  margin: clamp(24px, 4vw, 52px) 0;
+  padding: clamp(20px, 4vw, 42px);
+  border: 1px solid #e6dad1;
+  border-inline-start: 4px solid #d14f2b;
+  border-radius: 12px;
+  background: #fcf8f4;
+  color: #312820;
+  overflow-wrap: anywhere;
+}
+.kv2ps-review h2 { margin: 0 0 1rem; }
+.kv2ps-review__image { margin: 0 0 1.25rem; }
+.kv2ps-review__image a { display: inline-block; max-width: 100%; }
+.kv2ps-review__image img { display: block; max-width: min(100%, 46rem); height: auto; border: 1px solid #e6dad1; border-radius: 8px; }
+.kv2ps-review blockquote { max-width: 64ch; margin: 0; padding: 0; border: 0; color: inherit; }
+.kv2ps-review blockquote p { margin: 0; font-size: clamp(1.13rem, 2vw, 1.55rem); line-height: 1.55; }
+.kv2ps-review__byline { display: flex; flex-wrap: wrap; gap: .25em .9em; margin: .8rem 0 0; color: #5e5147; font-size: .94rem; }
+.kv2ps-review__rating { margin: 0 0 .65rem; font-weight: 600; }
+.kv2ps-review__rating span { color: #945900; letter-spacing: .08em; }
+.kv2ps-review__link { display: inline-block; margin-top: .85rem; color: #9c3c21; font-weight: 600; text-decoration: underline; text-underline-offset: .18em; }
+.kv2ps-review a:focus-visible { outline: 2px solid #9c3c21; outline-offset: 3px; }

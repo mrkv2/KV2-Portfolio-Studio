@@ -351,6 +351,7 @@ final class KV2PS_Admin {
 			<p class="kv2ps-field"><label for="kv2ps-work-type"><strong><?php echo esc_html( $roofing ? __( 'Type d’intervention', 'kv2-portfolio-studio' ) : __( 'Type de transformation', 'kv2-portfolio-studio' ) ); ?></strong></label><input id="kv2ps-work-type" name="kv2ps_work_type" type="text" value="<?php echo esc_attr( get_post_meta( $post->ID, '_kv2ps_work_type', true ) ); ?>" placeholder="<?php echo esc_attr( $roofing ? __( 'Rénovation, réparation, remplacement…', 'kv2-portfolio-studio' ) : __( 'Restauration, création sur mesure…', 'kv2-portfolio-studio' ) ); ?>"></p>
 			<p class="kv2ps-field"><label for="kv2ps-price-range"><strong><?php esc_html_e( 'Fourchette tarifaire facultative', 'kv2-portfolio-studio' ); ?></strong></label><input id="kv2ps-price-range" name="kv2ps_price_range" type="text" value="<?php echo esc_attr( get_post_meta( $post->ID, '_kv2ps_price_range', true ) ); ?>" placeholder="Ex. 800 à 1 200 €"></p>
 		</div>
+		<p><label><input type="checkbox" name="kv2ps_compare_slider" value="1" <?php checked( get_post_meta( $post->ID, '_kv2ps_compare_slider', true ), '1' ); ?>> <?php esc_html_e( 'Utiliser le comparateur coulissant pour cette réalisation', 'kv2-portfolio-studio' ); ?></label></p>
 		<div class="kv2ps-gallery-grid">
 			<?php self::render_gallery_field( $post->ID, 'before', __( 'Photos avant', 'kv2-portfolio-studio' ) ); ?>
 			<?php self::render_gallery_field( $post->ID, 'after', __( 'Photos après', 'kv2-portfolio-studio' ) ); ?>
@@ -358,6 +359,15 @@ final class KV2PS_Admin {
 
 		<div class="kv2ps-subpanel">
 			<h3><?php esc_html_e( 'Témoignage client', 'kv2-portfolio-studio' ); ?></h3>
+			<?php $screenshot_id = (int) get_post_meta( $post->ID, '_kv2ps_testimonial_screenshot_id', true ); ?>
+			<div class="kv2ps-review-field">
+				<strong><?php esc_html_e( 'Capture de l’avis', 'kv2-portfolio-studio' ); ?></strong>
+				<p class="description"><?php esc_html_e( 'La capture apparaît au-dessus de la citation. Renseignez le lien de l’avis pour rendre la capture cliquable.', 'kv2-portfolio-studio' ); ?></p>
+				<input name="kv2ps_testimonial_screenshot_id" type="hidden" value="<?php echo esc_attr( $screenshot_id ); ?>">
+				<div class="kv2ps-review-field__preview" aria-live="polite"><?php if ( $screenshot_id ) { echo wp_get_attachment_image( $screenshot_id, 'medium' ); } ?></div>
+				<p><button class="button kv2ps-review-select" type="button"><?php esc_html_e( 'Choisir une capture', 'kv2-portfolio-studio' ); ?></button>
+				<button class="button-link-delete kv2ps-review-remove" type="button" <?php echo $screenshot_id ? '' : 'hidden'; ?>><?php esc_html_e( 'Retirer la capture', 'kv2-portfolio-studio' ); ?></button></p>
+			</div>
 			<p class="kv2ps-field"><label for="kv2ps-testimonial"><strong><?php esc_html_e( 'Citation', 'kv2-portfolio-studio' ); ?></strong></label><textarea id="kv2ps-testimonial" name="kv2ps_testimonial" rows="3"><?php echo esc_textarea( get_post_meta( $post->ID, '_kv2ps_testimonial', true ) ); ?></textarea></p>
 			<div class="kv2ps-inline-fields">
 				<p><label for="kv2ps-testimonial-author"><?php esc_html_e( 'Nom affiché', 'kv2-portfolio-studio' ); ?></label><input id="kv2ps-testimonial-author" name="kv2ps_testimonial_author" type="text" value="<?php echo esc_attr( get_post_meta( $post->ID, '_kv2ps_testimonial_author', true ) ); ?>" placeholder="<?php echo esc_attr( $roofing ? __( 'Client à Chaville', 'kv2-portfolio-studio' ) : __( 'Cliente dans votre zone d’intervention', 'kv2-portfolio-studio' ) ); ?>"></p>
@@ -434,13 +444,17 @@ final class KV2PS_Admin {
 		$destination_url = isset( $_POST['kv2ps_destination_url'] ) ? esc_url_raw( wp_unslash( $_POST['kv2ps_destination_url'] ) ) : '';
 		self::update_or_delete_meta( $post_id, '_kv2ps_destination_url', $destination_url );
 
+		if ( isset( $_POST['kv2ps_testimonial_screenshot_id'] ) ) {
+			$id = absint( $_POST['kv2ps_testimonial_screenshot_id'] );
+			self::update_or_delete_meta( $post_id, '_kv2ps_testimonial_screenshot_id', $id && wp_attachment_is_image( $id ) ? $id : '' );
+		}
 		$rating = isset( $_POST['kv2ps_testimonial_rating'] ) ? absint( $_POST['kv2ps_testimonial_rating'] ) : 0;
 		self::update_or_delete_meta( $post_id, '_kv2ps_testimonial_rating', $rating >= 1 && $rating <= 5 ? (string) $rating : '' );
 
 		$cta_action = isset( $_POST['kv2ps_cta_primary_action'] ) ? sanitize_key( wp_unslash( $_POST['kv2ps_cta_primary_action'] ) ) : '';
 		self::update_or_delete_meta( $post_id, '_kv2ps_cta_primary_action', in_array( $cta_action, array( 'click_to_chat', 'form' ), true ) ? $cta_action : '' );
 
-		foreach ( array( 'confidential', 'testimonial_consent', 'cta_override', 'cta_secondary_enabled' ) as $field ) {
+		foreach ( array( 'confidential', 'compare_slider', 'testimonial_consent', 'cta_override', 'cta_secondary_enabled' ) as $field ) {
 			if ( ! empty( $_POST[ 'kv2ps_' . $field ] ) ) {
 				update_post_meta( $post_id, '_kv2ps_' . $field, '1' );
 			} else {

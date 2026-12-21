@@ -1,6 +1,27 @@
 (function ($) {
   "use strict";
 
+  $(document).on("click", ".kv2ps-review-select", function () {
+    var field = $(this).closest(".kv2ps-review-field");
+    var frame = wp.media({ title: $(this).text(), library: { type: "image" }, multiple: false });
+    frame.on("select", function () {
+      var image = frame.state().get("selection").first().toJSON();
+      var url = image.sizes && image.sizes.medium ? image.sizes.medium.url : image.url;
+      field.find("input").val(image.id).trigger("change");
+      field.find(".kv2ps-review-field__preview").empty().append($("<img>").attr({ src: url, alt: "" }));
+      field.find(".kv2ps-review-remove").prop("hidden", false);
+    });
+    frame.open();
+  });
+
+  $(document).on("click", ".kv2ps-review-remove", function () {
+    var field = $(this).closest(".kv2ps-review-field");
+    field.find("input").val("").trigger("change");
+    field.find(".kv2ps-review-field__preview").empty();
+    $(this).prop("hidden", true);
+    field.find(".kv2ps-review-select").trigger("focus");
+  });
+
   $(document).on("click", ".kv2ps-select-images", function (event) {
     event.preventDefault();
     var $field = $(this).closest(".kv2ps-gallery-field");

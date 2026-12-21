@@ -82,10 +82,14 @@ while ( have_posts() ) :
 				<?php if ( $before_ids || $after_ids ) : ?>
 					<section class="kv2ps-comparison" aria-labelledby="kv2ps-comparison-title">
 						<h2 id="kv2ps-comparison-title"><?php echo esc_html( $before_ids && $after_ids ? __( 'Avant / après', 'kv2-portfolio-studio' ) : ( $after_ids ? __( 'Résultat final', 'kv2-portfolio-studio' ) : __( 'État initial', 'kv2-portfolio-studio' ) ) ); ?></h2>
-						<?php if ( 'slider' === $settings['before_after_mode'] && $before_ids && $after_ids ) : ?>
+						<?php if ( $before_ids && $after_ids && ( 'slider' === $settings['before_after_mode'] || get_post_meta( $post_id, '_kv2ps_compare_slider', true ) ) ) : ?>
 							<div class="kv2ps-comparison__sliders">
 							<?php for ( $pair = 0; $pair < min( count( $before_ids ), count( $after_ids ) ); $pair++ ) : ?>
-								<figure class="kv2ps-before-after" style="--kv2ps-position:50%">
+								<?php
+								$frame = wp_get_attachment_image_src( $after_ids[ $pair ], 'large' );
+								$ratio = $frame && $frame[1] > 0 && $frame[2] > 0 ? (int) $frame[1] . '/' . (int) $frame[2] : '4/3';
+								?>
+								<figure class="kv2ps-before-after" style="--kv2ps-position:50%;--kv2ps-ratio:<?php echo esc_attr( $ratio ); ?>">
 									<div class="kv2ps-before-after__image kv2ps-before-after__after"><?php echo wp_get_attachment_image( $after_ids[ $pair ], 'large', false, array( 'loading' => 'lazy' ) ); ?><span><?php esc_html_e( 'Après', 'kv2-portfolio-studio' ); ?></span></div>
 									<div class="kv2ps-before-after__image kv2ps-before-after__before"><?php echo wp_get_attachment_image( $before_ids[ $pair ], 'large', false, array( 'loading' => 'lazy' ) ); ?><span><?php esc_html_e( 'Avant', 'kv2-portfolio-studio' ); ?></span></div>
 									<label class="screen-reader-text" for="kv2ps-comparison-<?php echo esc_attr( $pair ); ?>"><?php esc_html_e( 'Déplacer pour comparer la photo avant et la photo après', 'kv2-portfolio-studio' ); ?></label>
@@ -110,9 +114,8 @@ while ( have_posts() ) :
 				<?php endif; ?>
 
 				<?php
+				echo KV2PS_Project_Videos::render_videos_section( $post_id ); // Contains escaped WordPress media markup.
 				$materials         = get_post_meta( $post_id, '_kv2ps_materials', true );
-				$testimonial       = get_post_meta( $post_id, '_kv2ps_testimonial', true );
-				$testimonial_ready = $testimonial && get_post_meta( $post_id, '_kv2ps_testimonial_consent', true );
 				$editor_content     = trim( (string) get_post_field( 'post_content', $post_id ) );
 				$detail_items       = array();
 				$detail_fields      = array(
@@ -161,7 +164,7 @@ while ( have_posts() ) :
 				$copyrights         = array_unique( array_filter( $copyrights ) );
 				$licenses           = array_unique( array_filter( $licenses ) );
 				$has_image_rights   = $credits || $copyrights || $licenses;
-				$has_primary_column = $editor_content || $testimonial_ready;
+				$has_primary_column = (bool) $editor_content;
 				$has_side_column    = $materials || $detail_items || $has_image_rights;
 				$layout_modifier    = $has_primary_column && $has_side_column ? '' : ( $has_primary_column ? ' kv2ps-project-layout--content-only' : ' kv2ps-project-layout--sidebar-only' );
 				?>
@@ -169,16 +172,11 @@ while ( have_posts() ) :
 				<div class="kv2ps-project-layout<?php echo esc_attr( $layout_modifier ); ?>">
 					<?php if ( $editor_content ) : ?><div class="kv2ps-editor-content"><?php the_content(); ?></div><?php endif; ?>
 					<?php if ( $materials ) : ?><aside class="kv2ps-note"><h2><?php echo esc_html( $roofing ? __( 'Matériaux et fournitures', 'kv2-portfolio-studio' ) : __( 'Matières et finitions', 'kv2-portfolio-studio' ) ); ?></h2><p><?php echo nl2br( esc_html( $materials ) ); ?></p></aside><?php endif; ?>
-					<?php if ( $testimonial_ready ) :
-						$testimonial_author = $confidential ? __( 'Client', 'kv2-portfolio-studio' ) : get_post_meta( $post_id, '_kv2ps_testimonial_author', true );
-						$testimonial_source = get_post_meta( $post_id, '_kv2ps_testimonial_source', true );
-						$testimonial_url    = get_post_meta( $post_id, '_kv2ps_testimonial_source_url', true );
-						$testimonial_rating = absint( get_post_meta( $post_id, '_kv2ps_testimonial_rating', true ) );
-						?><blockquote class="kv2ps-testimonial"><p>“<?php echo esc_html( $testimonial ); ?>”</p><?php if ( $testimonial_author || $testimonial_source ) : ?><footer>— <?php echo esc_html( $testimonial_author ); ?><?php if ( $testimonial_source ) : ?>, <?php if ( $testimonial_url ) : ?><a href="<?php echo esc_url( $testimonial_url ); ?>" rel="noopener noreferrer"><?php echo esc_html( $testimonial_source ); ?></a><?php else : ?><?php echo esc_html( $testimonial_source ); ?><?php endif; ?><?php endif; ?><?php if ( $testimonial_rating ) : ?> · <?php echo esc_html( sprintf( __( '%d/5', 'kv2-portfolio-studio' ), $testimonial_rating ) ); ?><?php endif; ?></footer><?php endif; ?></blockquote><?php endif; ?>
 					<?php if ( $detail_items ) : ?><section class="kv2ps-project-meta" aria-labelledby="kv2ps-meta-title"><h2 id="kv2ps-meta-title"><?php esc_html_e( 'Détails de la réalisation', 'kv2-portfolio-studio' ); ?></h2><ul><?php foreach ( $detail_items as $detail_item ) : ?><li><strong><?php echo esc_html( $detail_item['label'] ); ?> :</strong> <?php echo wp_kses_post( $detail_item['value'] ); ?></li><?php endforeach; ?></ul></section><?php endif; ?>
 					<?php if ( $has_image_rights ) : ?><aside class="kv2ps-image-rights"><strong><?php esc_html_e( 'Crédits images :', 'kv2-portfolio-studio' ); ?></strong> <?php echo esc_html( implode( ', ', $credits ) ); ?><?php if ( $copyrights ) : ?> · © <?php echo esc_html( implode( ', ', $copyrights ) ); ?><?php endif; ?><?php foreach ( $licenses as $license_index => $license_url ) : ?> · <a href="<?php echo esc_url( $license_url ); ?>"><?php echo esc_html( 0 === $license_index ? __( 'Conditions d’utilisation', 'kv2-portfolio-studio' ) : sprintf( __( 'Licence %d', 'kv2-portfolio-studio' ), $license_index + 1 ) ); ?></a><?php endforeach; ?></aside><?php endif; ?>
 				</div>
 				<?php endif; ?>
+				<?php include KV2PS_DIR . 'templates/testimonial.php'; ?>
 			</div>
 		</article>
 

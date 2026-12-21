@@ -189,6 +189,9 @@ final class KV2PS_Project_Package {
 			}
 		}
 		if ( ! $dry_run ) {
+			if ( array_key_exists( 'compare_slider', $fields ) ) {
+				update_post_meta( $post_id, '_kv2ps_compare_slider', rest_sanitize_boolean( $fields['compare_slider'] ) );
+			}
 			if ( ! empty( $fields['confidential'] ) ) {
 				update_post_meta( $post_id, '_kv2ps_confidential', '1' );
 			} else {
@@ -197,6 +200,12 @@ final class KV2PS_Project_Package {
 		}
 
 		$location = isset( $project['location'] ) && is_array( $project['location'] ) ? $project['location'] : array();
+		if ( ! empty( $project['video_files'] ) ) {
+			$video_ids = self::resolve_media_files( $project['video_files'], 'video', $report );
+			if ( null !== $video_ids && ! $dry_run ) {
+				update_post_meta( $post_id, KV2PS_Project_Videos::META_VIDEOS, $video_ids );
+			}
+		}
 		self::apply_testimonial( $post_id, isset( $project['testimonial'] ) ? $project['testimonial'] : array(), $dry_run, $report );
 		self::apply_cta( $post_id, isset( $project['cta'] ) ? $project['cta'] : array(), $dry_run, $report );
 		self::apply_taxonomies( $post_id, isset( $project['taxonomies'] ) ? $project['taxonomies'] : array(), $dry_run, $report, ! empty( $location['city'] ) );
@@ -211,9 +220,57 @@ final class KV2PS_Project_Package {
 		return $report;
 	}
 
+	/** Resolve exact upload paths or unique basenames. Never attach a partial set. */
+	private static function resolve_media_files( $files, $type, &$report ) {
+		if ( ! is_array( $files ) || count( $files ) > 100 ) {
+			$report['warnings'][] = __( 'Liste de médias invalide.', 'kv2-portfolio-studio' );
+			return null;
+		}
+		$ids = array();
+		foreach ( $files as $file ) {
+			if ( ! is_string( $file ) || '' === trim( $file ) ) {
+				$report['warnings'][] = __( 'Référence de média vide ou invalide.', 'kv2-portfolio-studio' );
+				return null;
+			}
+			$path = false !== strpos( $file, '/' );
+			$candidates = get_posts( array(
+				'post_type' => 'attachment',
+				'post_status' => 'inherit',
+				'post_mime_type' => $type,
+				'posts_per_page' => -1,
+				'no_found_rows' => true,
+				'fields' => 'ids',
+				'meta_query' => array( array(
+					'key' => '_wp_attached_file',
+					'value' => $file,
+					'compare' => $path ? '=' : 'LIKE',
+				) ),
+			) );
+			$matches = array();
+			foreach ( $candidates as $candidate ) {
+				$stored = (string) get_post_meta( $candidate, '_wp_attached_file', true );
+				if ( $file === ( $path ? $stored : wp_basename( $stored ) ) ) {
+					$matches[] = (int) $candidate;
+				}
+			}
+			if ( 1 !== count( $matches ) || ( 'video' === $type && ! KV2PS_Project_Videos::sanitize_video_ids( $matches ) ) ) {
+				$report['warnings'][] = sprintf( __( 'Média introuvable, ambigu ou incompatible : %s', 'kv2-portfolio-studio' ), $file );
+				return null;
+			}
+			$ids[] = $matches[0];
+		}
+		return array_values( array_unique( $ids ) );
+	}
+
 	private static function apply_testimonial( $post_id, $testimonial, $dry_run, &$report ) {
-		if ( ! is_array( $testimonial ) || empty( $testimonial['quote'] ) ) {
+		if ( ! is_array( $testimonial ) || ( empty( $testimonial['quote'] ) && empty( $testimonial['screenshot_file'] ) ) ) {
 			return;
+		}
+		if ( ! empty( $testimonial['screenshot_file'] ) ) {
+			$images = self::resolve_media_files( array( $testimonial['screenshot_file'] ), 'image', $report );
+			if ( $images && ! $dry_run ) {
+				update_post_meta( $post_id, '_kv2ps_testimonial_screenshot_id', $images[0] );
+			}
 		}
 		$map = array(
 			'quote'      => '_kv2ps_testimonial',
@@ -231,7 +288,7 @@ final class KV2PS_Project_Package {
 			if ( ! $dry_run ) {
 				$value = 'source_url' === $key ? esc_url_raw( $testimonial[ $key ] ) : ( 'quote' === $key ? sanitize_textarea_field( $testimonial[ $key ] ) : sanitize_text_field( $testimonial[ $key ] ) );
 				if ( 'rating' === $key ) {
-					$value = max( 1, min( 5, absint( $value ) ) );
+					$value = KV2PS_Post_Types::sanitize_meta_value( $value, '_kv2ps_testimonial_rating' );
 				}
 				if ( 'date' === $key ) {
 					$value = self::sanitize_date( $value );
@@ -488,6 +545,7 @@ final class KV2PS_Project_Package {
 			'work_type'     => $post ? get_post_meta( $post_id, '_kv2ps_work_type', true ) : '',
 			'price_range'   => $post ? get_post_meta( $post_id, '_kv2ps_price_range', true ) : '',
 			'project_date'  => $post ? get_post_meta( $post_id, '_kv2ps_project_date', true ) : '',
+			'compare_slider' => $post ? (bool) get_post_meta( $post_id, '_kv2ps_compare_slider', true ) : false,
 			'confidential'  => $post ? (bool) get_post_meta( $post_id, '_kv2ps_confidential', true ) : false,
 		);
 
@@ -506,6 +564,9 @@ final class KV2PS_Project_Package {
 					'description'   => $post ? get_post_meta( $post_id, 'rank_math_description', true ) : '',
 					'focus_keyword' => $post ? get_post_meta( $post_id, 'rank_math_focus_keyword', true ) : '',
 				),
+				'video_files' => $post ? array_values( array_filter( array_map( function( $id ) {
+					return get_post_meta( $id, '_wp_attached_file', true );
+				}, KV2PS_Project_Videos::get_video_ids( $post_id ) ) ) ) : array(),
 				'images' => $images['images'],
 			),
 		);
@@ -513,6 +574,7 @@ final class KV2PS_Project_Package {
 
 	private static function export_testimonial( $post_id ) {
 		return array(
+			'screenshot_file' => $post_id ? (string) get_post_meta( (int) get_post_meta( $post_id, '_kv2ps_testimonial_screenshot_id', true ), '_wp_attached_file', true ) : '',
 			'quote'      => $post_id ? get_post_meta( $post_id, '_kv2ps_testimonial', true ) : '',
 			'author'     => $post_id ? get_post_meta( $post_id, '_kv2ps_testimonial_author', true ) : '',
 			'source'     => $post_id ? get_post_meta( $post_id, '_kv2ps_testimonial_source', true ) : '',

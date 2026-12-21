@@ -192,3 +192,7 @@
     grid-template-columns: 1fr;
   }
 }
+
+.kv2ps-review-field { margin: 12px 0 18px; }
+.kv2ps-review-field__preview img { display: block; max-width: 100%; height: auto; margin: 10px 0; }
+.kv2ps-review-remove { margin-inline-start: .65rem; }

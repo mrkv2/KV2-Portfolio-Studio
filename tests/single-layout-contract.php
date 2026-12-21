@@ -31,3 +31,5 @@ if ( $errors ) {
 }
 
 echo "Single layout contract checks passed.\n";
+
+require __DIR__ . '/tapissier-92-media.php';
