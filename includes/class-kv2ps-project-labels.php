@@ -9,12 +9,12 @@ final class KV2PS_Project_Labels {
 		'chaise'   => array( 'une chaise similaire', 'chaises' ),
 		'canape'   => array( 'un canapé similaire', 'canapés' ),
 		'bergere'  => array( 'une bergère similaire', 'bergères' ),
-		'banquette'=> array( 'une banquette similaire', 'banquettes' ),
+		'banquette' => array( 'une banquette similaire', 'banquettes' ),
 		'coussin'  => array( 'un coussin similaire', 'coussins' ),
 		'tapis'    => array( 'un tapis similaire', 'tapis' ),
 	);
 
-	public static function furniture( $name ) {
+	private static function furniture( $name ) {
 		$key = sanitize_title( $name );
 		foreach ( self::FURNITURE as $singular => $labels ) {
 			if ( $singular === $key || sanitize_title( $labels[1] ) === $key ) {
@@ -45,6 +45,9 @@ final class KV2PS_Project_Labels {
 				return $landing ? 'Découvrir les prestations pour ' . $furniture[1] : 'Voir d’autres ' . $furniture[1];
 			}
 		}
+		if ( 'kv2_meuble' === $tax && in_array( sanitize_title( $name ), array( 'fauteuil-tonneau', 'fauteuils-tonneau' ), true ) ) {
+			return $landing ? 'Découvrir les prestations pour fauteuils tonneau' : 'Voir d’autres fauteuils tonneau';
+		}
 		if ( 'kv2_ville' === $tax ) {
 			$place = KV2PS_Post_Types::term_location( $term );
 			$phrase = self::city_phrase( $place['city'] );
@@ -63,7 +66,12 @@ final class KV2PS_Project_Labels {
 
 	public static function quote_button( $id ) {
 		$terms = get_the_terms( $id, 'kv2_meuble' );
-		$furniture = is_array( $terms ) && 1 === count( $terms ) ? self::furniture( reset( $terms )->name ) : array();
+		$furniture = array();
+		if ( is_array( $terms ) && 1 === count( $terms ) ) {
+			// A subtype such as « Fauteuil tonneau » shares the seat's enquiry wording.
+			$name = explode( '-', sanitize_title( reset( $terms )->name ) );
+			$furniture = self::furniture( $name[0] );
+		}
 		return 'Demander un devis pour ' . ( $furniture ? $furniture[0] : 'un projet similaire' );
 	}
 

@@ -12,7 +12,7 @@ $department = wp_insert_term( 'Hauts-de-Seine', 'kv2_ville' )['term_id'];
 $city = wp_insert_term( 'Meudon (92)', 'kv2_ville', array( 'parent' => $department ) )['term_id'];
 $service = wp_insert_term( 'Restauration', 'kv2_service' )['term_id'];
 $style = wp_insert_term( 'Art déco', 'kv2_style' )['term_id'];
-$seat = wp_insert_term( 'Fauteuil', 'kv2_meuble' )['term_id'];
+$seat = wp_insert_term( 'Fauteuil tonneau', 'kv2_meuble' )['term_id'];
 $page_style = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Style Art déco', 'post_name' => 'style-art-deco' ) );
 update_term_meta( $style, '_kv2ps_landing_url', get_permalink( $page_style ) );
 $make = static function ( $title, $where, $dept ) {
