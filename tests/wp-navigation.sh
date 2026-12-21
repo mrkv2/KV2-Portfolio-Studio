@@ -11,7 +11,9 @@ wp config create --dbname=kv2ps_ci --dbuser=root --dbpass=root --quiet
 wp db create --quiet
 wp core install --url=http://127.0.0.1:8123 --title=Atelier --admin_user=atelier --admin_password=ephemeral-test-only --admin_email=fixture@example.test --skip-email --quiet
 wp theme install astra --activate --quiet
-ln -s "$repo" wp-content/plugins/kv2-portfolio-studio
+project_dir=wp-content/plugins/kv2-portfolio-studio
+mkdir -p "$project_dir"
+cp -R "$repo"/{assets,includes,templates,examples,schema,kv2-portfolio-studio.php,readme.txt,uninstall.php} "$project_dir/"
 wp plugin activate kv2-portfolio-studio --quiet
 wp rewrite structure '/%postname%/' --quiet
 wp eval-file "$repo/tests/wp-navigation-fixture.php"

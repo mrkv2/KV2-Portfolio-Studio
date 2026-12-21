@@ -1,6 +1,7 @@
 <?php
 /** Full customer testimonial. */
 defined( 'ABSPATH' ) || exit;
+$review = $review ?? KV2PS_Testimonial::for_project( $post_id, ! empty( $confidential ) );
 if ( ! $review ) {
 	return;
 }

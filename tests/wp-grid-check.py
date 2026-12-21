@@ -17,6 +17,10 @@ function check(frame) {
     const top = Math.round(card.getBoundingClientRect().top);
     rows.set(top, (rows.get(top) || 0) + 1);
   }
+  const grid = d.querySelector('.kv2ps-related-grid');
+  const css = frame.contentWindow.getComputedStyle(grid);
+  document.documentElement.dataset.css = [css.display,css.gridTemplateColumns,grid.offsetWidth,
+    ...Array.from(d.styleSheets).map(s => s.href || 'inline').filter(s=>s.includes('kv2')||s.includes('atelier'))].join('|');
   const w = frame.contentWindow.innerWidth;
   document.documentElement.dataset.result = [w,d.documentElement.scrollWidth,...rows.values()].join(',');
 }
@@ -31,5 +35,5 @@ with tempfile.TemporaryDirectory() as tmp:
         result = subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=50)
         value = ",".join(map(str, [width,width,*expected]))
         if f'data-result="{value}"' not in result.stdout:
-            raise RuntimeError("Unexpected layout: " + result.stdout[:350])
+            raise RuntimeError("Unexpected layout: " + result.stdout[:1000])
         print("Verified actual WordPress card rows", width, expected)

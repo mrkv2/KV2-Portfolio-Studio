@@ -18,6 +18,8 @@ function hrefs( $xp, $query ) {
 	return $out;
 }
 $x = page_dom( $m['case'] );
+$asset = $x->query( '//link[@id="kv2ps-atelier-css"]' )->item( 0 );
+nav_expect( $asset && false !== strpos( (string) file_get_contents( $asset->getAttribute( 'href' ) ), '.kv2ps-related-grid {' ), 'The live plugin stylesheet must be served from the installed plugin folder.' );
 $back = hrefs( $x, '//a[contains(@class,"kv2ps-portfolio-link") or contains(@class,"kv2ps-back-link")]' );
 nav_expect( $back === array( $m['catalogue'], $m['catalogue'] ), 'Both catalogue buttons must use the published page.' );
 $gallery = page_dom( $back[0] );

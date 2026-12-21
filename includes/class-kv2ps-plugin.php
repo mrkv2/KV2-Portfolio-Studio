@@ -386,13 +386,14 @@ final class KV2PS_Plugin {
 		if ( rtrim( $preferred, '/' ) === rtrim( home_url( '/realisations-tapissier/' ), '/' ) ) {
 			$configured = $settings['portfolio_page_url'];
 			if ( $configured !== $preferred ) {
-				$id = $configured ? url_to_postid( $configured ) : 0;
+				$obsolete = array( home_url( '/realisation-tapisserie' ), home_url( '/realisations' ) );
+				$id = $configured && ! in_array( rtrim( $configured, '/' ), $obsolete, true ) ? url_to_postid( $configured ) : 0;
 				if ( ! $id || 'page' !== get_post_type( $id ) || 'publish' !== get_post_status( $id ) ) {
 					$settings['portfolio_page_url'] = $preferred;
 				}
 			}
 		}
-		if ( isset( $settings['cta_benefits'] ) && self::PROFILE_UPHOLSTERY === self::business_profile( $settings ) ) {
+		if ( isset( $settings['cta_benefits'] ) && self::PROFILE_UPHOLSTERY === $settings['business_profile'] ) {
 			$settings['cta_benefits'] = preg_replace( '/^Paiement en 4 fois(?=\r?$)/mu', 'Paiement jusqu’à 12 fois avec Alma', $settings['cta_benefits'] );
 		}
 		return $settings;

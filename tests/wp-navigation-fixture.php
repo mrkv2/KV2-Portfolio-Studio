@@ -5,7 +5,7 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI || 'http://127.0.0.1:8123' !== home_url()
 }
 $catalogue = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Toutes les réalisations', 'post_name' => 'realisations-tapissier', 'post_content' => '[kv2_portfolio]' ) );
 $settings = KV2PS_Plugin::settings();
-$settings['portfolio_page_url'] = home_url( '/ancienne-galerie-introuvable/' );
+$settings['portfolio_page_url'] = home_url( '/realisation-tapisserie/' );
 $settings['cta_benefits'] = "Devis gratuit\nPaiement en 4 fois";
 update_option( 'kv2ps_settings', $settings );
 $department = wp_insert_term( 'Hauts-de-Seine', 'kv2_ville' )['term_id'];
