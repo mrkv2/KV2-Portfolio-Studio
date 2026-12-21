@@ -34,7 +34,7 @@ while ( have_posts() ) :
 	$excerpt = has_excerpt() ? get_the_excerpt() : '';
 	$short_intro = KV2PS_Plugin::is_intro_content( $content );
 	$body_in_header = $short_intro && '' === $excerpt;
-	$duplicate_intro = $short_intro && $excerpt && trim( wp_strip_all_tags( strip_shortcodes( $content ) ) ) === trim( wp_strip_all_tags( $excerpt ) );
+	$duplicate_intro = $short_intro && $excerpt && ! preg_match( '/<(?:a|strong|em|span|b|i|mark)\b/i', $content ) && trim( wp_strip_all_tags( strip_shortcodes( $content ) ) ) === trim( wp_strip_all_tags( $excerpt ) );
 	$has_body = '' !== $content && ! $body_in_header && ! $duplicate_intro;
 	$story_groups = array(
 		__( 'Avant les travaux', 'kv2-portfolio-studio' ) => array( 'problem' ),

@@ -76,6 +76,10 @@ $facts = kv2_case_fixture( array(), array( '_kv2ps_materials' => 'Tissu' ) );
 kv2_test_expect( false !== strpos( $facts, 'kv2ps-specs' ) && false === strpos( $facts, 'class="kv2ps-workshop' ), 'A sparse project must not reserve a side column.' );
 kv2_test_expect( KV2PS_Plugin::is_intro_content( '<!-- wp:paragraph -->' . $intro . '<!-- /wp:paragraph -->' ) && ! KV2PS_Plugin::is_intro_content( '[gallery ids="11"]' ), 'Plain block paragraphs promote correctly and shortcodes stay in the content.' );
 
+$formatted = '<!-- wp:paragraph {"align":"left"} --><p class="has-text-align-left">Une <strong>restauration</strong> par notre <a href="/atelier/">atelier</a>.</p><!-- /wp:paragraph -->';
+kv2_test_expect( KV2PS_Plugin::is_intro_content( $formatted ) && ! KV2PS_Plugin::is_intro_content( '<p>Premier.</p><p>Second.</p>' ), 'Promote a single formatted paragraph and preserve multiple paragraphs in the body.' );
+kv2_test_expect( false !== strpos( kv2_case_fixture( array( 'post_content' => $formatted ) ), $formatted ), 'Keep original links and formatting in the introduction.' );
+
 if ( getenv( 'KV2PS_FIXTURE_OUTPUT' ) ) {
 	$css = '';
 	foreach ( array( 'frontend.css', 'project-videos-frontend.css', 'atelier.css' ) as $sheet ) {

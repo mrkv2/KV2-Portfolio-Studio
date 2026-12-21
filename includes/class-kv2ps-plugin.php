@@ -354,14 +354,14 @@ final class KV2PS_Plugin {
 		}
 	}
 
-	/** Promote one plain introductory paragraph, leaving blocks, embeds and rich content intact. */
+	/** Identify a short editorial introduction without moving galleries, embeds or multi-block content. */
 	public static function is_intro_content( $content ) {
 		$text = trim( $content );
-		if ( preg_match( '#^<!-- wp:paragraph -->\s*(.*?)\s*<!-- /wp:paragraph -->$#s', $text, $match ) ) {
+		if ( preg_match( '#^<!-- wp:paragraph(?:\s+\{[^<>]*\})? -->\s*(.*?)\s*<!-- /wp:paragraph -->$#s', $text, $match ) ) {
 			$text = trim( $match[1] );
 		}
-		if ( preg_match( '#^<p>([^<>]*)</p>$#s', $text, $match ) ) {
-			$text = trim( $match[1] );
+		if ( preg_match( '#^<p(?:\s+[^<>]*)?>(.*)</p>$#is', $text, $match ) ) {
+			$text = trim( preg_replace( '#</?(?:a|strong|em|b|i|span|small|sup|sub|mark|u|s)(?:\s+[^<>]*)?\s*>#i', '', $match[1] ) );
 		}
 		return '' !== $text && ! preg_match( '/[<>\[\]]|\R\s*\R|^https?:\/\//i', $text ) && 1 === preg_match( '/^.{1,600}$/us', $text );
 	}
